@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Produce Survey">
+<title>Frederick County Produce Preference Survey</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#fafafa;color:#333;overflow-x:hidden}
+.container{max-width:820px;margin:0 auto;min-height:100vh;padding-bottom:env(safe-area-inset-bottom)}
+/* Welcome */
+.welcome{padding:40px 24px;text-align:center;max-width:500px;margin:0 auto}
+.welcome h1{font-size:28px;font-weight:800;color:#2e7d32;margin:4px 0}
+.welcome h2{font-size:16px;font-weight:400;color:#666;margin:0 0 16px}
+.welcome p{font-size:15px;color:#555;line-height:1.5}
+/* Fields */
+.field{text-align:left;margin-bottom:16px}
+.field label{display:block;font-size:14px;font-weight:600;color:#333;margin-bottom:6px}
+input[type=text],input[type=number],textarea{width:100%;padding:10px 14px;border-radius:8px;border:1px solid #ddd;font-size:15px;outline:none;font-family:inherit}
+textarea{min-height:60px;resize:vertical}
+input:focus,textarea:focus{border-color:#2e7d32;box-shadow:0 0 0 2px rgba(46,125,50,.15)}
+/* Buttons */
+.btn-primary{padding:14px 32px;border-radius:10px;border:none;background:#2e7d32;color:#fff;font-size:16px;font-weight:700;cursor:pointer;transition:opacity .15s}
+.btn-primary:disabled{opacity:.45}
+.btn-secondary{padding:10px 24px;border-radius:8px;border:1.5px solid #ddd;background:#fff;color:#555;font-size:14px;font-weight:500;cursor:pointer}
+.btn-small{padding:5px 14px;border-radius:6px;border:1.5px solid #2e7d32;background:#fff;color:#2e7d32;font-size:12px;font-weight:600;cursor:pointer}
+.btn-danger{padding:8px 16px;border-radius:8px;border:none;background:#c62828;color:#fff;font-size:13px;font-weight:600;cursor:pointer}
+/* Chips */
+.chip{padding:6px 14px;border-radius:20px;border:1.5px solid #ddd;font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;background:#f5f5f5;color:#555;display:inline-block}
+.chip.active{color:#fff}
+/* Top bar */
+.topbar{display:flex;align-items:center;gap:12px;padding:12px 16px;background:#fff;border-bottom:1px solid #eee;position:sticky;top:0;z-index:10}
+.topbar h2{margin:0;font-size:18px;color:#2e7d32}
+.topbar .subtitle{margin:2px 0 0;font-size:13px;color:#888}
+/* Category grid */
+.catgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;padding:16px}
+.catcard{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 12px;border-radius:12px;border:1px solid #e8e8e8;background:#fff;cursor:pointer;transition:transform .15s,box-shadow .15s;min-height:100px;text-align:center}
+.catcard:active{transform:scale(.97)}
+.catcard .icon{font-size:36px;margin-bottom:6px}
+.catcard .name{font-weight:600;font-size:14px;color:#333}
+.catcard .count{font-size:12px;color:#888;margin-top:2px}
+.catcard .reviewed{font-size:11px;margin-top:4px;font-weight:600}
+/* Item cards */
+.itemcard{display:flex;gap:12px;padding:14px 16px;margin:0 12px 8px;background:#fff;border-radius:10px;border:1px solid #eee;align-items:flex-start;border-left:4px solid #ccc}
+.itemcard .title{font-weight:700;font-size:16px;color:#333}
+.itemcard .aka{font-size:12px;color:#999;margin-top:2px}
+.itemcard .flavor{font-size:13px;color:#555;margin-top:4px}
+.tags{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}
+.tag{font-size:11px;padding:2px 8px;border-radius:8px}
+.tag-use{color:#666;background:#f5f5f5}
+.tag-seg{font-weight:500}
+.tier-badge{font-size:10px;font-weight:700;color:#f57f17;background:#fff8e1;padding:2px 8px;border-radius:10px;display:inline-block;margin-left:6px}
+/* Vote buttons */
+.votes{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:80px}
+.vote-row{display:flex;gap:8px}
+.votebtn{width:48px;height:48px;border-radius:10px;border:1px solid #ddd;cursor:pointer;font-size:24px;display:flex;align-items:center;justify-content:center;transition:all .15s;background:#f5f5f5}
+.votebtn.up-active{background:#c8e6c9}
+.votebtn.down-active{background:#ffcdd2}
+.more-link{font-size:11px;color:#2e7d32;background:none;border:none;cursor:pointer;font-weight:600}
+/* Overlay & Modal */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px}
+.modal{background:#fff;border-radius:16px;padding:24px;max-width:500px;width:100%;max-height:85vh;overflow:auto;position:relative}
+.modal .close{position:absolute;top:12px;right:12px;background:none;border:none;font-size:20px;cursor:pointer;color:#999;padding:4px}
+.modal h3{margin:0 0 4px;font-size:20px;color:#2e7d32}
+.modal .info-box{background:#f9fbe7;border-radius:8px;padding:12px;margin-bottom:16px}
+.modal .info-box div{font-size:14px;color:#555;margin-top:4px}
+/* Admin panel */
+.admin-panel{padding:16px}
+.admin-panel h2{color:#2e7d32;margin-bottom:16px}
+.session-card{background:#fff;border:1px solid #eee;border-radius:10px;padding:14px;margin-bottom:10px}
+.session-card h4{margin:0 0 4px;color:#333}
+.session-card .meta{font-size:12px;color:#888}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-bottom:20px}
+.stat-box{background:#fff;border:1px solid #eee;border-radius:10px;padding:14px;text-align:center}
+.stat-box .num{font-size:28px;font-weight:800;color:#2e7d32}
+.stat-box .lbl{font-size:12px;color:#888;margin-top:2px}
+/* Sync bar */
+.syncbar{padding:6px 16px;font-size:12px;text-align:center}
+.syncbar.online{background:#e8f5e9;color:#2e7d32}
+.syncbar.offline{background:#fff3e0;color:#e65100}
+/* Responsive */
+@media(max-width:600px){.catgrid{grid-template-columns:repeat(2,1fr);gap:8px;padding:12px}.itemcard{margin:0 8px 6px;padding:12px}}
+</style>
+</head>
+<body>
+
+<div id="app"></div>
+
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+
+<script>
+"use strict";
+
+// ═══════════════════════════════════════════════════
+// TAXONOMY DATA
+// ═══════════════════════════════════════════════════
+const RAW = [{"i": "P001", "n": "Bok choy", "mt": "Baby bok choy", "v": "Joi Choi; Mei Qing Choi", "sy": "pak choi; bok choi", "c": "Leafy greens (cool-season)", "pu": "Stir-fry / quick saut\u00e9", "su": "Soup / stew", "fn": "Tender stems, mild brassica flavor", "sg": ["Southeast Asian"], "sf": "Cool", "fe": "Very strong", "st": "Low", "pt": "Tier 1", "dn": "High repeat buy for quick-cook greens", "me": "Bundle with garlic/scallions"}, {"i": "P002", "n": "Cabbage", "mt": "Napa cabbage", "v": "One Kilo; Blues", "sy": "hakusai", "c": "Brassicas", "pu": "Pickling / fermentation", "su": "Soup / stew", "fn": "Sweet, tender leaves; loose head", "sg": ["Southeast Asian"], "sf": "Cool", "fe": "Very strong", "st": "Low", "pt": "Tier 1", "dn": "Strong cultural demand for kimchi and soups", "me": "Display next to daikon and scallions"}, {"i": "P003", "n": "Broccoli", "mt": "Chinese broccoli (gai lan)", "v": "", "sy": "gai lan", "c": "Brassicas", "pu": "Stir-fry / quick saut\u00e9", "su": "Soup / stew", "fn": "Thick stems, slightly bitter leaves", "sg": ["Southeast Asian"], "sf": "Cool", "fe": "Strong", "st": "Low", "pt": "Tier 2", "dn": "Distinct from Western broccoli in use and look", "me": "Sell in bunches with cooking card"}, {"i": "P004", "n": "Brassica greens", "mt": "Choy sum", "v": "", "sy": "yu choy", "c": "Leafy greens (cool-season)", "pu": "Stir-fry / quick saut\u00e9", "su": "Soup / stew", "fn": "Delicate stems and leaves; mild mustard note", "sg": ["Southeast Asian"], "sf": "Cool", "fe": "Strong", "st": "Medium", "pt": "Tier 2", "dn": "Fast-turn leafy green for Asian home cooking", "me": "Promote as quick-cooking weeknight green"}, {"i": "P005", "n": "Radish", "mt": "Daikon", "v": "Miyashige; Minowase", "sy": "lo bok", "c": "Roots & tubers", "pu": "Pickling / fermentation", "su": "Soup / stew", "fn": "Crisp, mild heat, juicy flesh", "sg": ["Southeast Asian"], "sf": "Cool", "fe": "Very strong", "st": "Medium", "pt": "Tier 1", "dn": "Important for pickles, soups, braises", "me": "Cross-merchandise with napa cabbage"}, {"i": "P006", "n": "Turnip", "mt": "Hakurei turnip", "v": "Hakurei", "sy": "", "c": "Roots & tubers", "pu": "Salad / raw crunch", "su": "Pickling / fermentation", "fn": "Sweet, crisp, tender roots and greens", "sg": ["Southeast Asian"], "sf": "Cool", "fe": "Very strong", "st": "High", "pt": "Tier 2", "dn": "Good gateway item for DTC buyers and CSA members", "me": "Sell with greens attached when fresh"}, {"i": "P007", "n": "Herb", "mt": "Cilantro", "v": "Santo; Calypso", "sy": "coriander leaf", "c": "Herbs & aromatics", "pu": "Aromatic / flavor base", "su": "Sauce / salsa", "fn": "Bright, fresh, leafy herb", "sg": ["Central American", "Southeast Asian", "Mexican"], "sf": "Both", "fe": "Very strong", "st": "Medium", "pt": "Tier 1", "dn": "Huge cross-segment demand; bolt tolerance matters", "me": "Merchandise year-round if possible"}, {"i": "P008", "n": "Herb", "mt": "Culantro", "v": "Recao", "sy": "", "c": "Herbs & aromatics", "pu": "Aromatic / flavor base", "su": "Soup / stew", "fn": "Stronger, deeper cilantro-like flavor", "sg": ["Central American", "Southeast Asian"], "sf": "Warm", "fe": "Moderate", "st": "Low", "pt": "Tier 2", "dn": "Useful differentiator for Latino/Caribbean buyers", "me": "Label clearly vs cilantro"}, {"i": "P009", "n": "Herb", "mt": "Thai basil", "v": "", "sy": "horapha", "c": "Herbs & aromatics", "pu": "Aromatic / flavor base", "su": "Stir-fry / quick saut\u00e9", "fn": "Anise-clove aroma, more assertive than Italian basil", "sg": ["Southeast Asian"], "sf": "Warm", "fe": "Strong", "st": "Low", "pt": "Tier 1", "dn": "Important for Southeast Asian home cooking", "me": "Sell next to hot chiles/eggplant"}, {"i": "P010", "n": "Herb", "mt": "Mint", "v": "Moroccan; spearmint", "sy": "", "c": "Herbs & aromatics", "pu": "Aromatic / flavor base", "su": "Salad / raw crunch", "fn": "Cooling, aromatic herb", "sg": ["Central Asian"], "sf": "Both", "fe": "Strong", "st": "High", "pt": "Tier 2", "dn": "Strong for Central Asian and broad DTC use", "me": "Offer in bunches and mixed herb bags"}, {"i": "P011", "n": "Allium", "mt": "Scallions / bunching onions", "v": "Evergreen Hardy White", "sy": "green onion", "c": "Alliums", "pu": "Aromatic / flavor base", "su": "Salad / raw crunch", "fn": "Fresh onion bite with tender tops", "sg": ["East African", "Central American", "Southeast Asian", "Central Asian", "African American", "Mexican"], "sf": "Both", "fe": "Very strong", "st": "High", "pt": "Tier 1", "dn": "Universal across all target segments", "me": "Core staple, always display prominently"}, {"i": "P012", "n": "Herb", "mt": "Dill", "v": "", "sy": "", "c": "Herbs & aromatics", "pu": "Aromatic / flavor base", "su": "Pickling / fermentation", "fn": "Feathery leaves, bright herbal aroma", "sg": ["Central Asian"], "sf": "Cool", "fe": "Very strong", "st": "High", "pt": "Tier 3", "dn": "Relevant for Central Asian and Eastern European crossover", "me": "Bundle with cucumbers"}, {"i": "P013", "n": "Herb", "mt": "Parsley, flat-leaf", "v": "", "sy": "Italian parsley", "c": "Herbs & aromatics", "pu": "Aromatic / flavor base", "su": "Soup / stew", "fn": "Clean green flavor, broad utility", "sg": ["East African", "Central Asian", "African American"], "sf": "Both", "fe": "Very strong", "st": "High", "pt": "Tier 2", "dn": "Works across many cuisines; lower risk staple", "me": "Use as anchor herb in CSA"}, {"i": "P014", "n": "Green", "mt": "Mustard greens", "v": "Southern Giant; Red Giant", "sy": "", "c": "Leafy greens (cool-season)", "pu": "Braise / stew greens", "su": "Pickling / fermentation", "fn": "Peppery leaves, cooks down well", "sg": ["East African", "Southeast Asian", "African American"], "sf": "Cool", "fe": "Very strong", "st": "Medium", "pt": "Tier 1", "dn": "Strong overlap with African American and Asian cooking", "me": "Sell loose or bunched with recipe ideas"}, {"i": "P015", "n": "Green", "mt": "Collards", "v": "Top Bunch", "sy": "", "c": "Leafy greens (cool-season)", "pu": "Braise / stew greens", "su": "Soup / stew", "fn": "Hearty leaves, slow-cook texture", "sg": ["East African", "African American"], "sf": "Cool", "fe": "Very strong", "st": "Medium", "pt": "Tier 1", "dn": "Core item for African American and some African cuisines", "me": "Highlight fresh local vs supermarket"}, {"i": "P016", "n": "Green", "mt": "Amaranth greens / callaloo", "v": "Molten Fire; Green Callaloo", "sy": "callaloo", "c": "Leafy greens (warm-season)", "pu": "Braise / stew greens", "su": "Stir-fry / quick saut\u00e9", "fn": "Tender leaves, earthy spinach-like taste", "sg": ["East African", "Central American", "African American"], "sf": "Warm", "fe": "Strong", "st": "Low", "pt": "Tier 1", "dn": "Strong cultural fit and summer heat performance", "me": "Use educational signage; many shoppers know it by cuisine name"}, {"i": "P017", "n": "Green", "mt": "Malabar spinach", "v": "", "sy": "vine spinach", "c": "Leafy greens (warm-season)", "pu": "Soup / stew", "su": "Stir-fry / quick saut\u00e9", "fn": "Succulent leaves, slight mucilage when cooked", "sg": ["East African", "Southeast Asian"], "sf": "Warm", "fe": "Moderate", "st": "Low", "pt": "Tier 3", "dn": "Heat-loving summer green for specialty buyers", "me": "Sell as novelty + functional heat-season crop"}, {"i": "P018", "n": "Herb", "mt": "Shiso / perilla", "v": "Aojiso; Akajiso", "sy": "", "c": "Herbs & aromatics", "pu": "Aromatic / flavor base", "su": "Salad / raw crunch", "fn": "Minty-basil-anise profile, very distinctive", "sg": ["Southeast Asian"], "sf": "Warm", "fe": "Moderate", "st": "Low", "pt": "Tier 3", "dn": "Niche but high-value for specific Asian buyers", "me": "Sell in very small bunches to reduce sticker shock"}, {"i": "P019", "n": "Eggplant", "mt": "Asian long eggplant", "v": "Ping Tung; Orient Express", "sy": "Chinese eggplant", "c": "Fruiting veg - Solanaceae", "pu": "Stir-fry / quick saut\u00e9", "su": "Roast / grill", "fn": "Thin skin, less bitter, tender flesh", "sg": ["Southeast Asian"], "sf": "Warm", "fe": "Strong", "st": "Low", "pt": "Tier 1", "dn": "Distinct culinary use vs globe eggplant", "me": "Merchandise separately from Italian eggplant"}, {"i": "P020", "n": "Eggplant", "mt": "Indian eggplant", "v": "Udumalpet", "sy": "baby Indian eggplant", "c": "Fruiting veg - Solanaceae", "pu": "Soup / stew", "su": "Stuffing / roasting", "fn": "Small round fruit, holds shape in curries", "sg": ["East African", "Southeast Asian"], "sf": "Warm", "fe": "Strong", "st": "Low", "pt": "Tier 2", "dn": "Marketed by type, not generic eggplant", "me": "Display with hot peppers and herbs"}, {"i": "P021", "n": "Pepper", "mt": "Jalape\u00f1o", "v": "", "sy": "chile jalape\u00f1o", "c": "Fruiting veg - Solanaceae", "pu": "Sauce / salsa", "su": "Pickling / fermentation", "fn": "Medium heat, thick walls", "sg": ["Central American", "Mexican"], "sf": "Warm", "fe": "Very strong", "st": "Medium", "pt": "Tier 1", "dn": "Core Latino fresh pepper", "me": "Sell by heat and intended use"}, {"i": "P022", "n": "Pepper", "mt": "Serrano", "v": "", "sy": "", "c": "Fruiting veg - Solanaceae", "pu": "Sauce / salsa", "su": "Aromatic / flavor base", "fn": "Brighter, sharper heat than jalape\u00f1o", "sg": ["Central American", "Mexican"], "sf": "Warm", "fe": "Strong", "st": "Low", "pt": "Tier 1", "dn": "Fresh salsa and cooking pepper", "me": "Merchandise with tomatillos"}, {"i": "P023", "n": "Pepper", "mt": "Poblano", "v": "", "sy": "ancho fresh", "c": "Fruiting veg - Solanaceae", "pu": "Stuffing / roasting", "su": "Sauce / salsa", "fn": "Mild heat, rich green flavor", "sg": ["Central American", "Mexican"], "sf": "Warm", "fe": "Strong", "st": "Low", "pt": "Tier 1", "dn": "Great DTC item because consumers know it by dish use", "me": "Offer recipe card for chile relleno / rajas"}, {"i": "P024", "n": "Pepper", "mt": "Shishito", "v": "", "sy": "", "c": "Fruiting veg - Solanaceae", "pu": "Roast / grill", "su": "Snack / fresh", "fn": "Thin-walled, mild with occasional hot fruit", "sg": ["Southeast Asian"], "sf": "Warm", "fe": "Strong", "st": "High", "pt": "Tier 2", "dn": "Excellent premium DTC pepper", "me": "Sell in pints for easy impulse purchase"}, {"i": "P025", "n": "Pepper", "mt": "Thai hot pepper", "v": "", "sy": "bird chile", "c": "Fruiting veg - Solanaceae", "pu": "Aromatic / flavor base", "su": "Sauce / salsa", "fn": "Small, sharp heat", "sg": ["Southeast Asian"], "sf": "Warm", "fe": "Strong", "st": "Low", "pt": "Tier 2", "dn": "Small-unit specialty pepper with loyal repeat buyers", "me": "Use small packs with heat warning"}, {"i": "P026", "n": "Pepper", "mt": "Scotch bonnet / habanero type", "v": "", "sy": "", "c": "Fruiting veg - Solanaceae", "pu": "Sauce / salsa", "su": "Soup / stew", "fn": "High heat, fruity aroma", "sg": ["East African", "Central American", "Mexican"], "sf": "Warm", "fe": "Strong", "st": "Low", "pt": "Tier 1", "dn": "Strong for Caribbean, Latino and hot-sauce buyers", "me": "Separate by heat level and color"}, {"i": "P027", "n": "Pepper", "mt": "Aji dulce / seasoning pepper", "v": "", "sy": "", "c": "Fruiting veg - Solanaceae", "pu": "Aromatic / flavor base", "su": "Sauce / salsa", "fn": "Sweet, aromatic, low heat", "sg": ["East African", "Central American"], "sf": "Warm", "fe": "Moderate", "st": "Low", "pt": "Tier 3", "dn": "Useful for Caribbean and Latino home cooks who want flavor without heat", "me": "Educate on difference from habanero"}, {"i": "P028", "n": "Vegetable", "mt": "Okra", "v": "Clemson Spineless; Jambalaya", "sy": "", "c": "Fruiting veg - Solanaceae", "pu": "Soup / stew", "su": "Thickening / mucilage", "fn": "Tender pods, mucilaginous when cut", "sg": ["East African", "African American"], "sf": "Warm", "fe": "Very strong", "st": "Medium", "pt": "Tier 1", "dn": "Strong summer draw in African and African American cuisines", "me": "Harvest small, sell very fresh"}, {"i": "P029", "n": "Tomatillo", "mt": "Green tomatillo", "v": "Toma Verde", "sy": "", "c": "Fruiting veg - Solanaceae", "pu": "Sauce / salsa", "su": "Soup / stew", "fn": "Tart, fruity, bright flavor", "sg": ["Central American", "Mexican"], "sf": "Warm", "fe": "Strong", "st": "Low", "pt": "Tier 1", "dn": "Essential for salsa verde and some stews", "me": "Sell husked and unhusked examples"}, {"i": "P030", "n": "Cucumber", "mt": "Persian cucumber", "v": "", "sy": "mini cucumber", "c": "Fruiting veg - Cucurbits", "pu": "Salad / raw crunch", "su": "Pickling / fermentation", "fn": "Thin skin, crisp, low seed", "sg": ["Central Asian"], "sf": "Warm", "fe": "Strong", "st": "High", "pt": "Tier 2", "dn": "High DTC snack and salad value", "me": "Sell in mixed mini cucumber packs"}, {"i": "P031", "n": "Cucumber", "mt": "Asian cucumber", "v": "", "sy": "Japanese cucumber", "c": "Fruiting veg - Cucurbits", "pu": "Salad / raw crunch", "su": "Pickling / fermentation", "fn": "Long, crisp, fine seed cavity", "sg": ["Southeast Asian"], "sf": "Warm", "fe": "Strong", "st": "Medium", "pt": "Tier 2", "dn": "Distinct from slicers for Asian salads and pickles", "me": "Merchandise as specialty cucumber type"}, {"i": "P032", "n": "Squash", "mt": "Kabocha squash", "v": "", "sy": "Japanese pumpkin", "c": "Fruiting veg - Cucurbits", "pu": "Roast / grill", "su": "Soup / stew", "fn": "Dense, sweet, dry flesh", "sg": ["Southeast Asian"], "sf": "Warm", "fe": "Strong", "st": "Low", "pt": "Tier 2", "dn": "Good storage crop with strong culinary identity", "me": "Sell cut samples / recipe cards in fall"}, {"i": "P033", "n": "Squash", "mt": "Calabaza / tropical pumpkin", "v": "", "sy": "West Indian pumpkin", "c": "Fruiting veg - Cucurbits", "pu": "Soup / stew", "su": "Roast / grill", "fn": "Sweet, dense flesh, good for soups and stews", "sg": ["East African", "Central American", "Mexican"], "sf": "Warm", "fe": "Strong", "st": "Low", "pt": "Tier 2", "dn": "Relevant for Caribbean and Latino buyers", "me": "Sell by piece and by wedge"}, {"i": "P034", "n": "Vegetable", "mt": "Bitter melon", "v": "", "sy": "bitter gourd", "c": "Fruiting veg - Cucurbits", "pu": "Stir-fry / quick saut\u00e9", "su": "Soup / stew", "fn": "Distinct bitterness, firm flesh", "sg": ["Southeast Asian"], "sf": "Warm", "fe": "Moderate", "st": "Low", "pt": "Tier 3", "dn": "Niche but loyal demand; timing matters", "me": "Use signage and recipe prompts"}, {"i": "P035", "n": "Legume", "mt": "Yardlong bean", "v": "", "sy": "asparagus bean", "c": "Legumes", "pu": "Stir-fry / quick saut\u00e9", "su": "Soup / stew", "fn": "Tender pods, more flexible than snap beans", "sg": ["Southeast Asian"], "sf": "Warm", "fe": "Moderate", "st": "Low", "pt": "Tier 3", "dn": "Specialty summer bean for loyal buyers", "me": "Sell in smaller bundles if supply is limited"}, {"i": "P036", "n": "Legume", "mt": "Edamame", "v": "", "sy": "vegetable soybean", "c": "Legumes", "pu": "Snack / fresh", "su": "Stir-fry / quick saut\u00e9", "fn": "Nutty, sweet green soy", "sg": ["Southeast Asian"], "sf": "Warm", "fe": "Moderate", "st": "High", "pt": "Tier 3", "dn": "More niche for DTC but strong identity", "me": "Sell in pods with prep instructions"}, {"i": "P037", "n": "Root", "mt": "Sweet potato, orange flesh", "v": "Beauregard", "sy": "", "c": "Roots & tubers", "pu": "Roast / grill", "su": "Starch staple", "fn": "Sweet, moist flesh", "sg": ["East African", "Central American", "African American", "Mexican"], "sf": "Warm", "fe": "Strong", "st": "High", "pt": "Tier 1", "dn": "Broad demand; staple across multiple segments", "me": "Use as baseline root crop"}, {"i": "P038", "n": "Root", "mt": "Sweet potato, white / Japanese type", "v": "Murasaki", "sy": "Satsumaimo style", "c": "Roots & tubers", "pu": "Roast / grill", "su": "Starch staple", "fn": "Drier, chestnut-like texture", "sg": ["Southeast Asian"], "sf": "Warm", "fe": "Strong", "st": "Low", "pt": "Tier 2", "dn": "Clear varietal differentiation with culinary importance", "me": "Label flesh color and texture clearly"}, {"i": "P039", "n": "Vegetable", "mt": "Beet", "v": "Detroit Dark Red; Touchstone Gold", "sy": "", "c": "Roots & tubers", "pu": "Soup / stew", "su": "Roast / grill", "fn": "Earthy root, leaves also usable", "sg": ["East African", "Central Asian", "African American"], "sf": "Cool", "fe": "Very strong", "st": "High", "pt": "Tier 2", "dn": "Useful in stews and salads; not niche but culturally relevant", "me": "Sell roots and greens together when fresh"}, {"i": "P040", "n": "Onion", "mt": "Bulb onion, yellow storage", "v": "", "sy": "", "c": "Alliums", "pu": "Aromatic / flavor base", "su": "Soup / stew", "fn": "Sweet-savory base ingredient", "sg": ["East African", "Central American", "Southeast Asian", "Central Asian", "African American", "Mexican"], "sf": "Warm", "fe": "Very strong", "st": "High", "pt": "Tier 1", "dn": "Universal demand; low differentiation but necessary", "me": "Core staple for customer retention"}, {"i": "P041", "n": "Herb", "mt": "Epazote", "v": "", "sy": "", "c": "Herbs & aromatics", "pu": "Aromatic / flavor base", "su": "Soup / stew", "fn": "Resinous, pungent herb", "sg": ["Central American", "Mexican"], "sf": "Warm", "fe": "Moderate", "st": "Low", "pt": "Tier 3", "dn": "Useful specialty herb for beans and regional dishes", "me": "Small bunches only"}, {"i": "P042", "n": "Vegetable", "mt": "Tomato, paste type", "v": "Plum Regal; Roma", "sy": "", "c": "Fruiting veg - Solanaceae", "pu": "Sauce / salsa", "su": "Salad / raw crunch", "fn": "Dense flesh, lower water content", "sg": ["Central American", "African American", "Mexican"], "sf": "Warm", "fe": "Very strong", "st": "High", "pt": "Tier 1", "dn": "Important for sauces and salsas; staple DTC item", "me": "Separate sauce tomatoes from slicers"}, {"i": "P043", "n": "Vegetable", "mt": "Tomato, slicer/heirloom", "v": "", "sy": "", "c": "Fruiting veg - Solanaceae", "pu": "Salad / raw crunch", "su": "Sauce / salsa", "fn": "Juicy fresh-eating tomato", "sg": ["African American"], "sf": "Warm", "fe": "Very strong", "st": "High", "pt": "Tier 2", "dn": "Broad DTC demand; less segment-specific but important", "me": "Use as anchor crop for cross-selling herbs"}, {"i": "P044", "n": "Herb", "mt": "Garlic chives", "v": "", "sy": "Chinese chives", "c": "Herbs & aromatics", "pu": "Aromatic / flavor base", "su": "Stir-fry / quick saut\u00e9", "fn": "Garlicky flat leaves", "sg": ["Southeast Asian"], "sf": "Both", "fe": "Strong", "st": "Low", "pt": "Tier 3", "dn": "Distinct allium for dumplings and stir-fries", "me": "Educate versus regular chives"}, {"i": "P045", "n": "Green", "mt": "Water spinach / ong choy", "v": "", "sy": "kangkong", "c": "Leafy greens (warm-season)", "pu": "Stir-fry / quick saut\u00e9", "su": "Soup / stew", "fn": "Succulent hollow stems, mild flavor", "sg": ["East African", "Southeast Asian"], "sf": "Warm", "fe": "Challenging", "st": "Low", "pt": "Tier 3", "dn": "Potentially high demand but regulatory/grower constraints matter", "me": "Research legality/production carefully before committing"}, {"i": "P046", "n": "Vegetable", "mt": "Luffa gourd", "v": "", "sy": "angled luffa", "c": "Fruiting veg - Cucurbits", "pu": "Stir-fry / quick saut\u00e9", "su": "Soup / stew", "fn": "Tender when young, mild flavor", "sg": ["Southeast Asian"], "sf": "Warm", "fe": "Moderate", "st": "Low", "pt": "Tier 3", "dn": "Niche specialty gourd for specific buyers", "me": "Small harvest windows; educate customers"}, {"i": "P047", "n": "Legume", "mt": "Cowpea / black-eyed pea, fresh shell", "v": "", "sy": "southern pea", "c": "Legumes", "pu": "Soup / stew", "su": "Starch staple", "fn": "Nutty fresh bean, culturally resonant", "sg": ["East African", "African American"], "sf": "Warm", "fe": "Strong", "st": "Medium", "pt": "Tier 2", "dn": "Relevant for African American and African cuisines", "me": "Great storytelling crop for DTC"}, {"i": "P048", "n": "Vegetable", "mt": "Tomatillo, purple type", "v": "", "sy": "", "c": "Fruiting veg - Solanaceae", "pu": "Sauce / salsa", "su": "Snack / fresh", "fn": "Tart with slightly sweeter nuance than green", "sg": ["Central American", "Mexican"], "sf": "Warm", "fe": "Strong", "st": "Medium", "pt": "Tier 3", "dn": "Adds visual interest for DTC displays", "me": "Use mixed tomatillo display"}, {"i": "P049", "n": "Herb", "mt": "Holy basil", "v": "", "sy": "tulsi", "c": "Herbs & aromatics", "pu": "Aromatic / flavor base", "su": "Soup / stew", "fn": "Clove-like, peppery basil aroma", "sg": ["East African", "Southeast Asian"], "sf": "Warm", "fe": "Moderate", "st": "Low", "pt": "Tier 3", "dn": "Southeast Asian and South Asian overlap; can be premium herb", "me": "Clearly distinguish from Thai basil"}, {"i": "P050", "n": "Root", "mt": "Carrot, bunching", "v": "", "sy": "", "c": "Roots & tubers", "pu": "Soup / stew", "su": "Salad / raw crunch", "fn": "Sweet, universal root crop", "sg": ["East African", "Central American", "Southeast Asian", "Central Asian", "African American", "Mexican"], "sf": "Cool", "fe": "Very strong", "st": "High", "pt": "Tier 2", "dn": "Not segment-specific but widely accepted staple", "me": "Use as anchor item in bundles"}, {"i": "P051", "n": "Vegetable", "mt": "Cabbage, green storage", "v": "", "sy": "", "c": "Brassicas", "pu": "Soup / stew", "su": "Pickling / fermentation", "fn": "Dense head, versatile, stores well", "sg": ["East African", "Central American", "Central Asian", "African American"], "sf": "Cool", "fe": "Very strong", "st": "High", "pt": "Tier 2", "dn": "Versatile staple for stews, slaws, braises", "me": "Good late-season staple"}, {"i": "P052", "n": "Vegetable", "mt": "Corn, fresh sweet corn", "v": "", "sy": "", "c": "Specialty / protection", "pu": "Roast / grill", "su": "Snack / fresh", "fn": "Sweet kernels, strong summer DTC appeal", "sg": ["Central American", "African American", "Mexican"], "sf": "Warm", "fe": "Very strong", "st": "High", "pt": "Tier 2", "dn": "Not highly segment-specific, but major stand traffic driver", "me": "Use as traffic builder crop"}, {"i": "P053", "n": "Vegetable", "mt": "Green beans, romano/flat bean", "v": "", "sy": "Italian flat bean", "c": "Legumes", "pu": "Stir-fry / quick saut\u00e9", "su": "Soup / stew", "fn": "Meaty, flat pods", "sg": ["East African", "Central Asian", "African American"], "sf": "Warm", "fe": "Strong", "st": "High", "pt": "Tier 3", "dn": "Crosses into African, Central Asian and general DTC demand", "me": "Sell mixed bean bags in season"}, {"i": "P054", "n": "Vegetable", "mt": "Jicama (trial only)", "v": "", "sy": "yam bean", "c": "Roots & tubers", "pu": "Salad / raw crunch", "su": "Pickling / fermentation", "fn": "Crisp, sweet, starchy root", "sg": ["Central American", "Mexican"], "sf": "Warm", "fe": "Challenging", "st": "Low", "pt": "Tier 3", "dn": "Strong culinary relevance but likely not first-wave production crop", "me": "Keep as research / trial item only"}, {"i": "P055", "n": "Green", "mt": "Choy sum (yu choy)", "v": "", "sy": "yu choy, choy sum", "c": "Brassicas", "pu": "Stir-fry / quick saut\u00e9", "su": "Soup / stew", "fn": "Tender stems, mild cabbage flavor", "sg": ["Southeast Asian"], "sf": "Cool", "fe": "Strong", "st": "Medium", "pt": "Tier 2", "dn": "Staple for many Asian households; quick-cook green", "me": "Bundle with garlic/ginger add-on"}, {"i": "P056", "n": "Green", "mt": "Gai lan (Chinese broccoli)", "v": "", "sy": "gai lan", "c": "Brassicas", "pu": "Stir-fry / quick saut\u00e9", "su": "Roast / grill", "fn": "Bitter-sweet, thick stems", "sg": ["Southeast Asian"], "sf": "Cool", "fe": "Strong", "st": "Medium", "pt": "Tier 2", "dn": "High demand for authentic stir-fry greens", "me": "Offer recipe card for oyster-sauce stir-fry"}, {"i": "P057", "n": "Green", "mt": "Shungiku (chrysanthemum greens)", "v": "", "sy": "tong ho", "c": "Leafy greens (cool-season)", "pu": "Soup / stew", "su": "Stir-fry / quick saut\u00e9", "fn": "Aromatic, slightly bitter", "sg": ["Southeast Asian", "Central Asian"], "sf": "Cool", "fe": "Moderate", "st": "Low", "pt": "Tier 3", "dn": "Hot-pot and soup green; niche but loyal buyers", "me": "Sell in small bunches; emphasize aroma"}, {"i": "P058", "n": "Green", "mt": "Watercress", "v": "", "sy": "", "c": "Leafy greens (cool-season)", "pu": "Salad / raw crunch", "su": "Soup / stew", "fn": "Peppery, crisp", "sg": ["Central American", "African American", "Mexican"], "sf": "Cool", "fe": "Moderate", "st": "Medium", "pt": "Tier 3", "dn": "High-end and traditional uses; freshness matters", "me": "Bundle with citrus; salad mix"}, {"i": "P059", "n": "Green", "mt": "Swiss chard (rainbow)", "v": "", "sy": "", "c": "Leafy greens (cool-season)", "pu": "Braise / stew greens", "su": "Stir-fry / quick saut\u00e9", "fn": "Earthy, tender leaves", "sg": ["East African", "Central Asian", "African American"], "sf": "Cool", "fe": "Very strong", "st": "High", "pt": "Tier 2", "dn": "Cross-cultural cooking green; strong DTC visual appeal", "me": "Rainbow bunch display"}, {"i": "P060", "n": "Brassica", "mt": "Broccoli rabe", "v": "", "sy": "rapini", "c": "Brassicas", "pu": "Stir-fry / quick saut\u00e9", "su": "Braise / stew greens", "fn": "Bitter, robust", "sg": ["Central Asian", "African American"], "sf": "Cool", "fe": "Strong", "st": "Medium", "pt": "Tier 3", "dn": "Appeals to bitter-greens buyers; pairs with garlic", "me": "Sell with garlic & chili flakes"}, {"i": "P061", "n": "Herb", "mt": "Epazote", "v": "", "sy": "", "c": "Herbs & aromatics", "pu": "Aromatic / flavor base", "su": "Soup / stew", "fn": "Resinous, strong; traditional herb", "sg": ["Mexican"], "sf": "Warm", "fe": "Moderate", "st": "Low", "pt": "Tier 2", "dn": "Authentic bean dishes; specialty demand", "me": "Bundle with dry beans display"}, {"i": "P062", "n": "Herb", "mt": "Mexican oregano", "v": "", "sy": "", "c": "Herbs & aromatics", "pu": "Aromatic / flavor base", "su": "Sauce / salsa", "fn": "Citrusy, oregano-like", "sg": ["Mexican"], "sf": "Warm", "fe": "Moderate", "st": "Low", "pt": "Tier 3", "dn": "Preferred over Mediterranean oregano for some dishes", "me": "Offer side-by-side herb comparison"}, {"i": "P063", "n": "Herb", "mt": "Culinary oregano (Greek/Italian)", "v": "", "sy": "", "c": "Herbs & aromatics", "pu": "Aromatic / flavor base", "su": "Sauce / salsa", "fn": "Pungent, savory", "sg": ["Central Asian", "African American"], "sf": "Warm", "fe": "Very strong", "st": "High", "pt": "Tier 2", "dn": "Broad demand; good bundle herb", "me": "Herb bundle (oregano+thyme+sage)"}, {"i": "P064", "n": "Herb", "mt": "Thyme", "v": "", "sy": "", "c": "Herbs & aromatics", "pu": "Aromatic / flavor base", "su": "Roast / grill", "fn": "Woody, savory", "sg": ["Central Asian", "African American"], "sf": "Warm", "fe": "Very strong", "st": "High", "pt": "Tier 3", "dn": "Common across cuisines; good for roasts/stews", "me": "Sell as small bunch/clamshell"}, {"i": "P065", "n": "Herb", "mt": "Sage", "v": "", "sy": "", "c": "Herbs & aromatics", "pu": "Aromatic / flavor base", "su": "Roast / grill", "fn": "Piney, earthy", "sg": ["Central Asian", "African American"], "sf": "Warm", "fe": "Strong", "st": "Medium", "pt": "Tier 3", "dn": "Seasonal demand; stuffing/roast uses", "me": "Holiday herb bundles"}, {"i": "P066", "n": "Herb", "mt": "Lemongrass", "v": "", "sy": "", "c": "Herbs & aromatics", "pu": "Aromatic / flavor base", "su": "Soup / stew", "fn": "Citrus, floral", "sg": ["Southeast Asian"], "sf": "Warm", "fe": "Moderate", "st": "Low", "pt": "Tier 2", "dn": "SE Asian soups/curries; loyal buyer base", "me": "Sell with galangal/Thai basil if available"}, {"i": "P067", "n": "Herb", "mt": "Thai basil", "v": "", "sy": "horapha", "c": "Herbs & aromatics", "pu": "Aromatic / flavor base", "su": "Snack / fresh", "fn": "Anise-basil aroma", "sg": ["Southeast Asian"], "sf": "Warm", "fe": "Strong", "st": "Low", "pt": "Tier 1", "dn": "Distinct from sweet basil; strong SE Asian demand", "me": "Label clearly as Thai basil"}, {"i": "P068", "n": "Herb", "mt": "Holy basil (tulsi)", "v": "", "sy": "tulsi", "c": "Herbs & aromatics", "pu": "Aromatic / flavor base", "su": "Tea / infusion", "fn": "Clove-like, spicy", "sg": ["Southeast Asian"], "sf": "Warm", "fe": "Moderate", "st": "Low", "pt": "Tier 3", "dn": "Specialty herb; cultural uses", "me": "Small clamshells with usage tips"}, {"i": "P069", "n": "Herb", "mt": "Curry leaf (plant)", "v": "", "sy": "", "c": "Specialty / protection", "pu": "Aromatic / flavor base", "su": "Soup / stew", "fn": "Citrus, savory leaf", "sg": ["Southeast Asian"], "sf": "Warm", "fe": "Challenging", "st": "Low", "pt": "Tier 3", "dn": "Hard-to-find ingredient; premium niche", "me": "Pre-orders / limited drops"}, {"i": "P070", "n": "Root", "mt": "Cassava (yuca)", "v": "", "sy": "yuca, manioc", "c": "Roots & tubers", "pu": "Starch staple", "su": "Roast / grill", "fn": "Starchy, neutral", "sg": ["Central American"], "sf": "Warm", "fe": "Challenging", "st": "Low", "pt": "Tier 3", "dn": "High demand in some Central American kitchens; may require protection/long season", "me": "Offer peeled/frozen partner note"}, {"i": "P071", "n": "Root", "mt": "Jerusalem artichoke", "v": "", "sy": "sunchoke", "c": "Roots & tubers", "pu": "Roast / grill", "su": "Soup / stew", "fn": "Nutty, crisp-cooked", "sg": ["Central Asian", "African American"], "sf": "Cool", "fe": "Strong", "st": "Medium", "pt": "Tier 3", "dn": "Chef + adventurous DTC; good CSA add-on", "me": "Recipe card (roast/puree)"}, {"i": "P072", "n": "Root", "mt": "Parsnip", "v": "", "sy": "", "c": "Roots & tubers", "pu": "Roast / grill", "su": "Soup / stew", "fn": "Sweet, earthy", "sg": ["Central Asian", "African American"], "sf": "Cool", "fe": "Very strong", "st": "High", "pt": "Tier 2", "dn": "Winter market staple", "me": "Cross-sell with carrots/onions"}, {"i": "P073", "n": "Root", "mt": "Rutabaga", "v": "", "sy": "", "c": "Roots & tubers", "pu": "Roast / grill", "su": "Soup / stew", "fn": "Sweet, cabbage-like", "sg": ["Central Asian", "African American"], "sf": "Cool", "fe": "Strong", "st": "Medium", "pt": "Tier 3", "dn": "Stew/roast vegetable; winter demand", "me": "Sell with stew bundle"}, {"i": "P074", "n": "Root", "mt": "Beet greens", "v": "", "sy": "", "c": "Leafy greens (cool-season)", "pu": "Braise / stew greens", "su": "Stir-fry / quick saut\u00e9", "fn": "Earthy, tender", "sg": ["Central Asian", "African American"], "sf": "Cool", "fe": "Very strong", "st": "High", "pt": "Tier 2", "dn": "Value-add when sold with beets", "me": "Sell as 'beets + greens' combo"}, {"i": "P075", "n": "Pepper", "mt": "Anaheim / New Mexico chile", "v": "", "sy": "", "c": "Fruiting veg - Solanaceae", "pu": "Roast / grill", "su": "Sauce / salsa", "fn": "Mild-medium heat, roasty", "sg": ["Mexican"], "sf": "Warm", "fe": "Strong", "st": "Low", "pt": "Tier 2", "dn": "Roasting chile demand (ristras/green chile uses)", "me": "Roast-at-home instructions"}, {"i": "P076", "n": "Pepper", "mt": "Guajillo-type drying chile (fresh)", "v": "", "sy": "", "c": "Fruiting veg - Solanaceae", "pu": "Sauce / salsa", "su": "Roast / grill", "fn": "Mild, fruity", "sg": ["Mexican"], "sf": "Warm", "fe": "Moderate", "st": "Low", "pt": "Tier 3", "dn": "Fresh-to-dry for sauces; niche", "me": "Sell bundles for drying"}, {"i": "P077", "n": "Pepper", "mt": "Aji amarillo", "v": "", "sy": "", "c": "Fruiting veg - Solanaceae", "pu": "Sauce / salsa", "su": "Aromatic / flavor base", "fn": "Fruity heat", "sg": ["Central American"], "sf": "Warm", "fe": "Moderate", "st": "Low", "pt": "Tier 3", "dn": "Latin specialty pepper; premium niche", "me": "Pre-orders; highlight unique flavor"}, {"i": "P078", "n": "Pepper", "mt": "Bell pepper (green/red)", "v": "", "sy": "", "c": "Fruiting veg - Solanaceae", "pu": "Salad / raw crunch", "su": "Stuffing / roasting", "fn": "Sweet, crisp", "sg": ["Central American", "African American", "Mexican"], "sf": "Warm", "fe": "Very strong", "st": "High", "pt": "Tier 1", "dn": "Universal; strong DTC volume", "me": "Color-mix bags"}, {"i": "P079", "n": "Tomato", "mt": "Paste tomato (Roma/San Marzano types)", "v": "", "sy": "", "c": "Fruiting veg - Solanaceae", "pu": "Sauce / salsa", "su": "Roast / grill", "fn": "Meaty, low water", "sg": ["Central American", "Central Asian", "African American", "Mexican"], "sf": "Warm", "fe": "Very strong", "st": "High", "pt": "Tier 1", "dn": "Sauce/salsa buyers; canning demand", "me": "Canning bundle w/ basil+garlic"}, {"i": "P080", "n": "Tomato", "mt": "Tomato, cherry mix", "v": "", "sy": "", "c": "Fruiting veg - Solanaceae", "pu": "Snack / fresh", "su": "Salad / raw crunch", "fn": "Sweet, bursty", "sg": ["Central American", "Southeast Asian", "African American", "Mexican"], "sf": "Warm", "fe": "Very strong", "st": "High", "pt": "Tier 1", "dn": "High DTC impulse buy", "me": "Pint mix (colors/shapes)"}, {"i": "P081", "n": "Cucumber", "mt": "Armenian cucumber", "v": "", "sy": "snake melon", "c": "Fruiting veg - Cucurbits", "pu": "Salad / raw crunch", "su": "Pickling / fermentation", "fn": "Crisp, mild", "sg": ["Central Asian"], "sf": "Warm", "fe": "Strong", "st": "Medium", "pt": "Tier 2", "dn": "Preferred for salads; long shape draws attention", "me": "Sample slices; tzatziki card"}, {"i": "P082", "n": "Cucumber", "mt": "Pickling cucumber", "v": "", "sy": "", "c": "Fruiting veg - Cucurbits", "pu": "Pickling / fermentation", "su": "Salad / raw crunch", "fn": "Crunchy, firm", "sg": ["Central American", "Central Asian", "African American", "Mexican"], "sf": "Warm", "fe": "Very strong", "st": "High", "pt": "Tier 1", "dn": "Pickle makers; repeat purchases", "me": "Pickling kit bundle (dill+garlic)"}, {"i": "P083", "n": "Squash", "mt": "Zucchini (green)", "v": "", "sy": "", "c": "Fruiting veg - Cucurbits", "pu": "Stir-fry / quick saut\u00e9", "su": "Roast / grill", "fn": "Mild, tender", "sg": ["Central American", "African American", "Mexican"], "sf": "Warm", "fe": "Very strong", "st": "High", "pt": "Tier 1", "dn": "Universal summer staple", "me": "Grill pack w/ peppers & onions"}, {"i": "P084", "n": "Squash", "mt": "Grey zucchini (Mexican type)", "v": "", "sy": "calabacita", "c": "Fruiting veg - Cucurbits", "pu": "Stir-fry / quick saut\u00e9", "su": "Soup / stew", "fn": "Mild, tender", "sg": ["Central American", "Mexican"], "sf": "Warm", "fe": "Strong", "st": "Medium", "pt": "Tier 2", "dn": "Preferred for calabacitas dishes", "me": "Label as 'Mexican squash'"}, {"i": "P085", "n": "Squash", "mt": "Chayote (vegetable pear)", "v": "", "sy": "", "c": "Specialty / protection", "pu": "Soup / stew", "su": "Stir-fry / quick saut\u00e9", "fn": "Crisp-cooked, mild", "sg": ["Central American", "Mexican"], "sf": "Warm", "fe": "Challenging", "st": "Low", "pt": "Tier 3", "dn": "High demand in some Central American cuisines; likely needs protection", "me": "Limited/season-extension offering"}, {"i": "P086", "n": "Squash", "mt": "Butternut squash", "v": "", "sy": "", "c": "Fruiting veg - Cucurbits", "pu": "Roast / grill", "su": "Soup / stew", "fn": "Sweet, creamy", "sg": ["Central Asian", "African American"], "sf": "Warm", "fe": "Very strong", "st": "High", "pt": "Tier 1", "dn": "Fall/winter staple across cuisines", "me": "Soup sampler bundles"}, {"i": "P087", "n": "Squash", "mt": "Delicata squash", "v": "", "sy": "", "c": "Fruiting veg - Cucurbits", "pu": "Roast / grill", "su": "Snack / fresh", "fn": "Sweet, edible skin", "sg": ["Central Asian", "African American"], "sf": "Warm", "fe": "Strong", "st": "High", "pt": "Tier 2", "dn": "DTC favorite; easy prep", "me": "Half-squash recipe card"}, {"i": "P088", "n": "Squash", "mt": "Acorn squash", "v": "", "sy": "", "c": "Fruiting veg - Cucurbits", "pu": "Stuffing / roasting", "su": "Roast / grill", "fn": "Nutty, sweet", "sg": ["Central Asian", "African American"], "sf": "Warm", "fe": "Strong", "st": "Medium", "pt": "Tier 2", "dn": "Stuffing/roast season; holiday demand", "me": "Holiday stuffing display"}, {"i": "P089", "n": "Squash", "mt": "Luffa / sponge gourd", "v": "", "sy": "", "c": "Specialty / protection", "pu": "Stir-fry / quick saut\u00e9", "su": "Soup / stew", "fn": "Mild, absorbs flavors", "sg": ["Southeast Asian"], "sf": "Warm", "fe": "Challenging", "st": "Low", "pt": "Tier 3", "dn": "SE Asian specialty gourd; niche", "me": "Pre-order; display with recipes"}, {"i": "P090", "n": "Legume", "mt": "Snow peas", "v": "", "sy": "", "c": "Legumes", "pu": "Stir-fry / quick saut\u00e9", "su": "Salad / raw crunch", "fn": "Sweet, crisp", "sg": ["Southeast Asian", "Central Asian"], "sf": "Cool", "fe": "Strong", "st": "High", "pt": "Tier 2", "dn": "High demand for stir-fry + snacking", "me": "Small bags; kid-friendly"}, {"i": "P091", "n": "Legume", "mt": "Sugar snap peas", "v": "", "sy": "", "c": "Legumes", "pu": "Snack / fresh", "su": "Stir-fry / quick saut\u00e9", "fn": "Sweet, crunchy", "sg": ["Southeast Asian", "Central Asian", "African American"], "sf": "Cool", "fe": "Strong", "st": "High", "pt": "Tier 2", "dn": "Strong DTC impulse snack", "me": "Snack packs"}, {"i": "P092", "n": "Legume", "mt": "Green beans (standard)", "v": "", "sy": "", "c": "Legumes", "pu": "Stir-fry / quick saut\u00e9", "su": "Braise / stew greens", "fn": "Sweet, tender", "sg": ["Central American", "African American", "Mexican"], "sf": "Warm", "fe": "Very strong", "st": "High", "pt": "Tier 1", "dn": "Universal; steady DTC demand", "me": "Sell with tomato/onion for stew kit"}, {"i": "P093", "n": "Legume", "mt": "Cowpeas (fresh shelling / crowder)", "v": "", "sy": "", "c": "Legumes", "pu": "Soup / stew", "su": "Starch staple", "fn": "Earthy, creamy", "sg": ["African American"], "sf": "Warm", "fe": "Strong", "st": "Medium", "pt": "Tier 2", "dn": "Culturally important for Southern cooking", "me": "Fresh shelling demo day"}, {"i": "P094", "n": "Legume", "mt": "Pigeon pea (fresh green)", "v": "", "sy": "gandules", "c": "Specialty / protection", "pu": "Soup / stew", "su": "Starch staple", "fn": "Nutty, earthy", "sg": ["Central American"], "sf": "Warm", "fe": "Challenging", "st": "Low", "pt": "Tier 3", "dn": "Traditional Latin dishes; may need long season", "me": "Offer as limited/late-season item"}, {"i": "P095", "n": "Green", "mt": "Purslane", "v": "", "sy": "verdolagas", "c": "Leafy greens (warm-season)", "pu": "Salad / raw crunch", "su": "Braise / stew greens", "fn": "Lemony, succulent", "sg": ["Central American", "Mexican"], "sf": "Warm", "fe": "Strong", "st": "Low", "pt": "Tier 2", "dn": "Used in verdolagas dishes; also trendy health green", "me": "Label 'verdolagas/purslane' with recipe"}, {"i": "P096", "n": "Green", "mt": "Sorrel", "v": "", "sy": "", "c": "Leafy greens (cool-season)", "pu": "Salad / raw crunch", "su": "Soup / stew", "fn": "Tart, lemony", "sg": ["East African", "Central Asian", "African American"], "sf": "Cool", "fe": "Strong", "st": "Low", "pt": "Tier 3", "dn": "Soup/saute herb-green; niche but repeat buyers", "me": "Sell with soup kit bundle"}, {"i": "P097", "n": "Green", "mt": "Spinach", "v": "", "sy": "", "c": "Leafy greens (cool-season)", "pu": "Salad / raw crunch", "su": "Braise / stew greens", "fn": "Mild, tender", "sg": ["East African", "Southeast Asian", "Central Asian", "African American"], "sf": "Cool", "fe": "Very strong", "st": "High", "pt": "Tier 1", "dn": "Universal; strong CSA staple", "me": "Baby spinach bags"}, {"i": "P098", "n": "Green", "mt": "Romaine lettuce", "v": "", "sy": "", "c": "Leafy greens (cool-season)", "pu": "Salad / raw crunch", "su": "Snack / fresh", "fn": "Crisp, sweet", "sg": ["Central American", "African American", "Mexican"], "sf": "Cool", "fe": "Very strong", "st": "High", "pt": "Tier 1", "dn": "Salad staple; taco topping", "me": "Offer 'taco salad kit' bundle"}, {"i": "P099", "n": "Green", "mt": "Butter lettuce", "v": "", "sy": "", "c": "Leafy greens (cool-season)", "pu": "Salad / raw crunch", "su": "Snack / fresh", "fn": "Soft, sweet", "sg": ["Central American", "Southeast Asian", "African American", "Mexican"], "sf": "Cool", "fe": "Strong", "st": "High", "pt": "Tier 2", "dn": "High-end salad buyers", "me": "Promote as wrap lettuce"}, {"i": "P100", "n": "Green", "mt": "Arugula", "v": "", "sy": "rocket", "c": "Leafy greens (cool-season)", "pu": "Salad / raw crunch", "su": "Aromatic / flavor base", "fn": "Peppery", "sg": ["Central Asian", "African American"], "sf": "Cool", "fe": "Strong", "st": "High", "pt": "Tier 2", "dn": "Strong DTC salad green", "me": "Mix into salad blend"}, {"i": "P101", "n": "Green", "mt": "Fenugreek greens", "v": "", "sy": "methi", "c": "Leafy greens (cool-season)", "pu": "Braise / stew greens", "su": "Aromatic / flavor base", "fn": "Bitter, aromatic", "sg": ["Southeast Asian", "Central Asian"], "sf": "Cool", "fe": "Moderate", "st": "Low", "pt": "Tier 3", "dn": "Used in curries and breads; niche", "me": "Small bunches with usage tips"}, {"i": "P102", "n": "Herb", "mt": "Papalo", "v": "", "sy": "", "c": "Herbs & aromatics", "pu": "Aromatic / flavor base", "su": "Sauce / salsa", "fn": "Cilantro-like, stronger", "sg": ["Central American", "Mexican"], "sf": "Warm", "fe": "Moderate", "st": "Low", "pt": "Tier 3", "dn": "Regional Mexican herb; loyal buyers", "me": "Label 'papalo (cilantro alternative)'"}, {"i": "P103", "n": "Herb", "mt": "Hoja santa", "v": "", "sy": "", "c": "Specialty / protection", "pu": "Aromatic / flavor base", "su": "Stuffing / roasting", "fn": "Anise-like leaf", "sg": ["Mexican"], "sf": "Warm", "fe": "Challenging", "st": "Low", "pt": "Tier 3", "dn": "Authentic Oaxacan uses; niche", "me": "Pre-order; limited quantities"}, {"i": "P104", "n": "Herb", "mt": "Cilantro, slow-bolt types", "v": "", "sy": "", "c": "Herbs & aromatics", "pu": "Aromatic / flavor base", "su": "Sauce / salsa", "fn": "Bright, fresh herb", "sg": ["Central American", "Southeast Asian", "Mexican"], "sf": "Cool", "fe": "Very strong", "st": "High", "pt": "Tier 1", "dn": "Repeat-buy herb; bolt resistance matters", "me": "Offer weekly bunch subscriptions"}, {"i": "P105", "n": "Herb", "mt": "Green onion tops / garlic chives", "v": "", "sy": "", "c": "Alliums", "pu": "Aromatic / flavor base", "su": "Salad / raw crunch", "fn": "Mild onion/garlic", "sg": ["Central American", "Southeast Asian", "Central Asian", "Mexican"], "sf": "Both", "fe": "Strong", "st": "High", "pt": "Tier 2", "dn": "Common garnish across cuisines", "me": "Herb + onion garnish bundles"}, {"i": "P106", "n": "Root", "mt": "Carrot (multi-color bunching)", "v": "", "sy": "", "c": "Roots & tubers", "pu": "Salad / raw crunch", "su": "Roast / grill", "fn": "Sweet, crisp", "sg": ["Central American", "Central Asian", "African American", "Mexican"], "sf": "Cool", "fe": "Very strong", "st": "High", "pt": "Tier 1", "dn": "High DTC appeal; snack carrots", "me": "Rainbow bunch display"}, {"i": "P107", "n": "Root", "mt": "Radish (French breakfast)", "v": "", "sy": "", "c": "Roots & tubers", "pu": "Salad / raw crunch", "su": "Pickling / fermentation", "fn": "Peppery, crisp", "sg": ["Central American", "Central Asian", "Mexican"], "sf": "Cool", "fe": "Strong", "st": "High", "pt": "Tier 2", "dn": "Salad + taco use", "me": "Sample with butter/salt or lime"}, {"i": "P108", "n": "Root", "mt": "Radish (watermelon)", "v": "", "sy": "", "c": "Roots & tubers", "pu": "Salad / raw crunch", "su": "Pickling / fermentation", "fn": "Mild, colorful", "sg": ["Southeast Asian", "Central Asian"], "sf": "Cool", "fe": "Strong", "st": "Medium", "pt": "Tier 3", "dn": "High visual appeal; platter use", "me": "Slice samples; charcuterie display"}, {"i": "P109", "n": "Root", "mt": "Ginger (baby, high tunnel)", "v": "", "sy": "", "c": "Specialty / protection", "pu": "Aromatic / flavor base", "su": "Tea / infusion", "fn": "Spicy, juicy", "sg": ["Southeast Asian"], "sf": "Warm", "fe": "Challenging", "st": "Low", "pt": "Tier 3", "dn": "High value; strong SE Asian demand", "me": "Sell as baby ginger w/ recipes"}, {"i": "P110", "n": "Root", "mt": "Turmeric (high tunnel)", "v": "", "sy": "", "c": "Specialty / protection", "pu": "Aromatic / flavor base", "su": "Tea / infusion", "fn": "Earthy, bright", "sg": ["East African", "Southeast Asian"], "sf": "Warm", "fe": "Challenging", "st": "Low", "pt": "Tier 3", "dn": "Premium niche; fresh turmeric demand", "me": "Small pieces with storage tips"}, {"i": "P111", "n": "Pepper", "mt": "Padr\u00f3n pepper", "v": "", "sy": "", "c": "Fruiting veg - Solanaceae", "pu": "Snack / fresh", "su": "Roast / grill", "fn": "Mild, occasional hot", "sg": ["Central Asian", "African American"], "sf": "Warm", "fe": "Strong", "st": "High", "pt": "Tier 3", "dn": "Blister pepper trend; similar to shishito", "me": "Sample blistered peppers"}, {"i": "P112", "n": "Eggplant", "mt": "Italian globe eggplant", "v": "", "sy": "", "c": "Fruiting veg - Solanaceae", "pu": "Roast / grill", "su": "Stuffing / roasting", "fn": "Creamy, mild", "sg": ["Central Asian", "African American"], "sf": "Warm", "fe": "Strong", "st": "Medium", "pt": "Tier 2", "dn": "Universal eggplant; different from Asian long", "me": "Compare eggplant types signage"}, {"i": "P113", "n": "Tomato", "mt": "Heirloom slicer tomato", "v": "", "sy": "", "c": "Fruiting veg - Solanaceae", "pu": "Salad / raw crunch", "su": "Sauce / salsa", "fn": "Complex, juicy", "sg": ["Central American", "Central Asian", "African American", "Mexican"], "sf": "Warm", "fe": "Strong", "st": "High", "pt": "Tier 2", "dn": "Premium DTC demand; variety matters", "me": "Heirloom tasting flight"}, {"i": "P114", "n": "Tomatillo", "mt": "Purple tomatillo", "v": "", "sy": "", "c": "Fruiting veg - Solanaceae", "pu": "Sauce / salsa", "su": "Roast / grill", "fn": "Tart, fruity", "sg": ["Central American", "Mexican"], "sf": "Warm", "fe": "Strong", "st": "Medium", "pt": "Tier 3", "dn": "Novel salsa ingredient; premium", "me": "Salsa verde demo"}, {"i": "P115", "n": "Melon", "mt": "Cantaloupe / muskmelon", "v": "", "sy": "", "c": "Fruiting veg - Cucurbits", "pu": "Snack / fresh", "su": "Salad / raw crunch", "fn": "Sweet, aromatic", "sg": ["Central American", "African American", "Mexican"], "sf": "Warm", "fe": "Strong", "st": "High", "pt": "Tier 2", "dn": "Strong summer fruit demand", "me": "Pre-cut samples (if allowed)"}, {"i": "P116", "n": "Melon", "mt": "Watermelon (small/icebox)", "v": "", "sy": "", "c": "Fruiting veg - Cucurbits", "pu": "Snack / fresh", "su": "Salad / raw crunch", "fn": "Sweet, crisp", "sg": ["Central American", "African American", "Mexican"], "sf": "Warm", "fe": "Strong", "st": "High", "pt": "Tier 1", "dn": "High summer DTC mover", "me": "Feature seedless vs seeded options"}, {"i": "P117", "n": "Squash", "mt": "Spaghetti squash", "v": "", "sy": "", "c": "Fruiting veg - Cucurbits", "pu": "Roast / grill", "su": "Stuffing / roasting", "fn": "Mild, stringy", "sg": ["Central Asian", "African American"], "sf": "Warm", "fe": "Strong", "st": "High", "pt": "Tier 2", "dn": "Fall staple; health-focused buyers", "me": "Recipe card with sauces"}, {"i": "P118", "n": "Cucumber", "mt": "Gherkin / cornichon type", "v": "", "sy": "", "c": "Fruiting veg - Cucurbits", "pu": "Pickling / fermentation", "su": "Snack / fresh", "fn": "Crunchy, tart-ready", "sg": ["Central Asian"], "sf": "Warm", "fe": "Moderate", "st": "Medium", "pt": "Tier 3", "dn": "Pickling niche; higher value per lb", "me": "Sell in pickling packs"}, {"i": "P119", "n": "Legume", "mt": "Fava beans (fresh)", "v": "", "sy": "broad beans", "c": "Legumes", "pu": "Soup / stew", "su": "Stir-fry / quick saut\u00e9", "fn": "Nutty, creamy", "sg": ["East African", "Central Asian"], "sf": "Cool", "fe": "Moderate", "st": "Low", "pt": "Tier 3", "dn": "Traditional bean; spring specialty", "me": "Offer shelled & unshelled options"}, {"i": "P120", "n": "Legume", "mt": "Lima beans (fresh)", "v": "", "sy": "butter beans", "c": "Legumes", "pu": "Soup / stew", "su": "Starch staple", "fn": "Creamy, mild", "sg": ["African American"], "sf": "Warm", "fe": "Moderate", "st": "Medium", "pt": "Tier 2", "dn": "Southern cooking staple", "me": "Sell with okra/tomato stew kit"}, {"i": "P121", "n": "Allium", "mt": "Leek", "v": "", "sy": "", "c": "Alliums", "pu": "Aromatic / flavor base", "su": "Soup / stew", "fn": "Sweet onion", "sg": ["Central Asian", "African American"], "sf": "Cool", "fe": "Strong", "st": "High", "pt": "Tier 2", "dn": "Soup/stew base; fall demand", "me": "Leek-potato soup kit"}, {"i": "P122", "n": "Allium", "mt": "Shallot", "v": "", "sy": "", "c": "Alliums", "pu": "Aromatic / flavor base", "su": "Sauce / salsa", "fn": "Sweet, mild onion", "sg": ["Central Asian", "African American"], "sf": "Cool", "fe": "Strong", "st": "High", "pt": "Tier 3", "dn": "Culinary staple; higher value", "me": "Bundle with herbs"}, {"i": "P123", "n": "Fruit", "mt": "Pawpaw", "v": "", "sy": "", "c": "Specialty / protection", "pu": "Snack / fresh", "su": "", "fn": "Tropical-like, custardy", "sg": ["Central American", "African American"], "sf": "Warm", "fe": "Moderate", "st": "Medium", "pt": "Tier 3", "dn": "Regional specialty fruit; strong storytelling potential", "me": "Tasting samples + story signage"}, {"i": "P124", "n": "Fruit", "mt": "Apple (cooking types)", "v": "", "sy": "", "c": "Specialty / protection", "pu": "Snack / fresh", "su": "Stuffing / roasting", "fn": "Tart, firm", "sg": ["Central American", "Central Asian", "African American", "Mexican"], "sf": "Cool", "fe": "Very strong", "st": "High", "pt": "Tier 2", "dn": "Universal; pie/cooking demand", "me": "Offer variety notes (tart vs sweet)"}, {"i": "P125", "n": "Fruit", "mt": "Pear", "v": "", "sy": "", "c": "Specialty / protection", "pu": "Snack / fresh", "su": "", "fn": "Sweet, juicy", "sg": ["Central American", "Central Asian", "African American"], "sf": "Cool", "fe": "Strong", "st": "High", "pt": "Tier 3", "dn": "Steady fall demand", "me": "Ripeness tips signage"}, {"i": "P126", "n": "Fruit", "mt": "Quince", "v": "", "sy": "", "c": "Specialty / protection", "pu": "Roast / grill", "su": "Soup / stew", "fn": "Aromatic, floral when cooked", "sg": ["Central Asian"], "sf": "Cool", "fe": "Strong", "st": "Low", "pt": "Tier 3", "dn": "Central Asian and Middle East adjacent cooking fruit; niche", "me": "Recipe card for compote"}, {"i": "P127", "n": "Fruit", "mt": "American persimmon", "v": "", "sy": "", "c": "Specialty / protection", "pu": "Snack / fresh", "su": "", "fn": "Sweet when ripe", "sg": ["Central Asian", "African American"], "sf": "Warm", "fe": "Moderate", "st": "Low", "pt": "Tier 3", "dn": "Seasonal specialty; education needed", "me": "Ripening & use tips"}, {"i": "P128", "n": "Fruit", "mt": "Grapes (Concord/seeded)", "v": "", "sy": "", "c": "Specialty / protection", "pu": "Snack / fresh", "su": "", "fn": "Sweet, aromatic", "sg": ["Central Asian", "African American", "Mexican"], "sf": "Warm", "fe": "Strong", "st": "High", "pt": "Tier 3", "dn": "Late summer fruit; strong DTC", "me": "Tasting flight; seeded vs seedless"}, {"i": "P129", "n": "Fruit", "mt": "Strawberry", "v": "", "sy": "", "c": "Specialty / protection", "pu": "Snack / fresh", "su": "", "fn": "Sweet, fragrant", "sg": ["Central American", "African American", "Mexican"], "sf": "Warm", "fe": "Strong", "st": "High", "pt": "Tier 1", "dn": "High DTC seasonal driver", "me": "U-pick / pre-order pints"}, {"i": "P130", "n": "Fruit", "mt": "Blueberry", "v": "", "sy": "", "c": "Specialty / protection", "pu": "Snack / fresh", "su": "", "fn": "Sweet-tart", "sg": ["Central American", "African American", "Mexican"], "sf": "Warm", "fe": "Strong", "st": "High", "pt": "Tier 1", "dn": "High DTC demand; premium", "me": "Pint bundles; baking signage"}, {"i": "P131", "n": "Fruit", "mt": "Raspberry", "v": "", "sy": "", "c": "Specialty / protection", "pu": "Snack / fresh", "su": "", "fn": "Fragrant, delicate", "sg": ["Central American", "African American", "Mexican"], "sf": "Warm", "fe": "Moderate", "st": "Medium", "pt": "Tier 2", "dn": "Premium berry; short shelf life", "me": "Pre-orders; morning harvest"}, {"i": "P132", "n": "Fruit", "mt": "Blackberry", "v": "", "sy": "", "c": "Specialty / protection", "pu": "Snack / fresh", "su": "", "fn": "Sweet-tart", "sg": ["Central American", "African American", "Mexican"], "sf": "Warm", "fe": "Moderate", "st": "Medium", "pt": "Tier 2", "dn": "Seasonal premium; strong DTC", "me": "Pint bundles; jam kit"}, {"i": "P133", "n": "Green", "mt": "Collard greens (Georgia/Southern types)", "v": "", "sy": "", "c": "Leafy greens (cool-season)", "pu": "Braise / stew greens", "su": "", "fn": "Hearty, slow-cook", "sg": ["East African", "African American"], "sf": "Cool", "fe": "Very strong", "st": "Medium", "pt": "Tier 1", "dn": "Staple for Southern cooking; also used in stews", "me": "Highlight prep methods; sell by bunch"}, {"i": "P134", "n": "Green", "mt": "Turnip greens", "v": "", "sy": "", "c": "Leafy greens (cool-season)", "pu": "Braise / stew greens", "su": "", "fn": "Peppery, hearty", "sg": ["East African", "African American"], "sf": "Cool", "fe": "Very strong", "st": "Medium", "pt": "Tier 1", "dn": "Southern staple; strong winter market", "me": "Greens bundle (turnip+mustard+collard)"}, {"i": "P135", "n": "Green", "mt": "Mustard greens (red/purple)", "v": "", "sy": "", "c": "Leafy greens (cool-season)", "pu": "Braise / stew greens", "su": "Pickling / fermentation", "fn": "Spicy, pungent", "sg": ["East African", "Southeast Asian", "African American"], "sf": "Cool", "fe": "Strong", "st": "Medium", "pt": "Tier 2", "dn": "Preferred by bitter greens buyers", "me": "Heat-level signage for greens"}, {"i": "P136", "n": "Green", "mt": "Molokhia / jute mallow", "v": "", "sy": "", "c": "Specialty / protection", "pu": "Soup / stew", "su": "", "fn": "Mucilaginous, spinach-like", "sg": ["East African"], "sf": "Warm", "fe": "Challenging", "st": "Low", "pt": "Tier 3", "dn": "Used in East African/Middle East adjacent soups; niche", "me": "Small bunches + soup instructions"}, {"i": "P137", "n": "Pepper", "mt": "Cayenne", "v": "", "sy": "", "c": "Fruiting veg - Solanaceae", "pu": "Sauce / salsa", "su": "Drying", "fn": "Hot, thin-walled", "sg": ["Central American", "African American", "Mexican"], "sf": "Warm", "fe": "Strong", "st": "Medium", "pt": "Tier 2", "dn": "Hot sauce and drying chile; repeat buyers", "me": "Sell as fresh + drying bundle"}, {"i": "P138", "n": "Pepper", "mt": "Chile de \u00e1rbol (fresh)", "v": "", "sy": "", "c": "Fruiting veg - Solanaceae", "pu": "Sauce / salsa", "su": "Drying", "fn": "Sharp heat", "sg": ["Mexican"], "sf": "Warm", "fe": "Moderate", "st": "Low", "pt": "Tier 3", "dn": "Fresh-to-dry for salsas; niche", "me": "Bundle for drying"}, {"i": "P139", "n": "Pepper", "mt": "Poblano, large roasting", "v": "", "sy": "", "c": "Fruiting veg - Solanaceae", "pu": "Stuffing / roasting", "su": "Sauce / salsa", "fn": "Mild, roasty", "sg": ["Central American", "Mexican"], "sf": "Warm", "fe": "Strong", "st": "Low", "pt": "Tier 1", "dn": "Chile relleno demand", "me": "Sell w/ queso + stuffing recipe"}, {"i": "P140", "n": "Pepper", "mt": "Hatch-type green chile (roasting)", "v": "", "sy": "", "c": "Fruiting veg - Solanaceae", "pu": "Roast / grill", "su": "Sauce / salsa", "fn": "Roasty, mild-medium", "sg": ["Mexican"], "sf": "Warm", "fe": "Moderate", "st": "Low", "pt": "Tier 3", "dn": "Roasting events drive DTC", "me": "Host roast day / preorders"}, {"i": "P141", "n": "Vegetable", "mt": "Sweet corn", "v": "", "sy": "", "c": "Specialty / protection", "pu": "Snack / fresh", "su": "Roast / grill", "fn": "Sweet, juicy", "sg": ["Central American", "African American", "Mexican"], "sf": "Warm", "fe": "Very strong", "st": "High", "pt": "Tier 1", "dn": "High summer anchor crop for DTC", "me": "Dozen deals; grill kit bundles"}, {"i": "P142", "n": "Legume", "mt": "Green peanuts (fresh)", "v": "", "sy": "", "c": "Legumes", "pu": "Snack / fresh", "su": "Boil", "fn": "Nutty, soft when boiled", "sg": ["Central American", "African American"], "sf": "Warm", "fe": "Moderate", "st": "Low", "pt": "Tier 3", "dn": "Boiled peanut niche; strong Southern demand", "me": "Boiled peanut instructions"}, {"i": "P143", "n": "Onion", "mt": "Red onion", "v": "", "sy": "", "c": "Alliums", "pu": "Aromatic / flavor base", "su": "Salad / raw crunch", "fn": "Sharp, sweet", "sg": ["Central American", "Central Asian", "African American", "Mexican"], "sf": "Both", "fe": "Very strong", "st": "High", "pt": "Tier 1", "dn": "Taco topping + salad base", "me": "Color contrast display"}, {"i": "P144", "n": "Onion", "mt": "Sweet onion", "v": "", "sy": "", "c": "Alliums", "pu": "Aromatic / flavor base", "su": "Salad / raw crunch", "fn": "Sweet, mild", "sg": ["Central American", "African American", "Mexican"], "sf": "Both", "fe": "Strong", "st": "High", "pt": "Tier 2", "dn": "Fresh eating + cooking", "me": "Sample with tomato"}, {"i": "P145", "n": "Herb", "mt": "Coriander seed (fresh green)", "v": "", "sy": "", "c": "Herbs & aromatics", "pu": "Aromatic / flavor base", "su": "", "fn": "Citrusy, warm", "sg": ["Southeast Asian", "Central Asian", "Mexican"], "sf": "Warm", "fe": "Moderate", "st": "Low", "pt": "Tier 3", "dn": "Seed heads can be niche add-on", "me": "Bundle with cilantro"}, {"i": "P146", "n": "Herb", "mt": "Tarragon", "v": "", "sy": "", "c": "Herbs & aromatics", "pu": "Aromatic / flavor base", "su": "", "fn": "Anise, delicate", "sg": ["Central Asian"], "sf": "Warm", "fe": "Moderate", "st": "Low", "pt": "Tier 3", "dn": "Central Asian herb uses; niche", "me": "Small bundles; recipe tips"}, {"i": "P147", "n": "Green", "mt": "Dandelion greens", "v": "", "sy": "", "c": "Leafy greens (cool-season)", "pu": "Braise / stew greens", "su": "Salad / raw crunch", "fn": "Bitter, earthy", "sg": ["East African", "Central Asian", "African American"], "sf": "Cool", "fe": "Strong", "st": "Low", "pt": "Tier 3", "dn": "Bitter-greens buyers; traditional uses", "me": "Bitter greens sampler bundle"}, {"i": "P148", "n": "Green", "mt": "Nettles (stinging)", "v": "", "sy": "", "c": "Leafy greens (cool-season)", "pu": "Soup / stew", "su": "Braise / stew greens", "fn": "Green, mineral", "sg": ["East African", "Central Asian"], "sf": "Cool", "fe": "Moderate", "st": "Low", "pt": "Tier 3", "dn": "Spring specialty; instruction needed", "me": "Handling + cooking tips signage"}, {"i": "P149", "n": "Root", "mt": "Celeriac (celery root)", "v": "", "sy": "", "c": "Roots & tubers", "pu": "Soup / stew", "su": "Roast / grill", "fn": "Celery-like, starchy", "sg": ["Central Asian", "African American"], "sf": "Cool", "fe": "Strong", "st": "Medium", "pt": "Tier 3", "dn": "Winter storage crop; stew/soup base", "me": "Soup bundle with leeks"}, {"i": "P150", "n": "Root", "mt": "Salsify", "v": "", "sy": "", "c": "Roots & tubers", "pu": "Roast / grill", "su": "Soup / stew", "fn": "Oyster-like, mild", "sg": ["Central Asian", "African American"], "sf": "Cool", "fe": "Moderate", "st": "Low", "pt": "Tier 3", "dn": "Specialty root; adventurous buyers", "me": "Sampling; recipe card"}];
+
+const TAXONOMY = RAW.map(r => ({
+  id:r.i, name:r.n, marketType:r.mt, varietals:r.v, synonyms:r.sy,
+  category:r.c, primaryUse:r.pu, secondaryUse:r.su, flavorNotes:r.fn,
+  segments:r.sg, seasonFit:r.sf, feasibility:r.fe,
+  substitutionTolerance:r.st, priorityTier:r.pt, dtcNotes:r.dn, merchandising:r.me
+}));
+
+const CATEGORIES = [...new Set(TAXONOMY.map(t=>t.category))].sort();
+const SEGMENTS = ["East African","Central American","Southeast Asian","Central Asian","African American","Mexican"];
+
+const CAT_META = {
+  "Alliums":{icon:"\u{1f9c5}",color:"#d4a574"},
+  "Brassicas":{icon:"\u{1f966}",color:"#7cb342"},
+  "Fruiting veg - Cucurbits":{icon:"\u{1f952}",color:"#66bb6a"},
+  "Fruiting veg - Solanaceae":{icon:"\u{1f336}\ufe0f",color:"#ef5350"},
+  "Herbs & aromatics":{icon:"\u{1f33f}",color:"#26a69a"},
+  "Leafy greens (cool-season)":{icon:"\u{1f96c}",color:"#43a047"},
+  "Leafy greens (warm-season)":{icon:"\u2600\ufe0f",color:"#8bc34a"},
+  "Legumes":{icon:"\u{1fad8}",color:"#8d6e63"},
+  "Roots & tubers":{icon:"\u{1f955}",color:"#ff8a65"},
+  "Specialty / protection":{icon:"\u2b50",color:"#ab47bc"}
+};
+
+const SEG_COLORS = {
+  "East African":"#e57373","Central American":"#ffb74d","Southeast Asian":"#81c784",
+  "Central Asian":"#64b5f6","African American":"#ce93d8","Mexican":"#f06292"
+};
+
+// ═══════════════════════════════════════════════════
+// IndexedDB PERSISTENCE LAYER
+// ═══════════════════════════════════════════════════
+const DB_NAME = "ProduceSurveyDB";
+const DB_VERSION = 2;
+
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = (e) => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains("sessions")) {
+        db.createObjectStore("sessions", { keyPath: "id", autoIncrement: true });
+      }
+      if (!db.objectStoreNames.contains("activeSession")) {
+        db.createObjectStore("activeSession", { keyPath: "key" });
+      }
+      if (!db.objectStoreNames.contains("config")) {
+        db.createObjectStore("config", { keyPath: "key" });
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function dbPut(storeName, data) {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(storeName, "readwrite");
+    tx.objectStore(storeName).put(data);
+    tx.oncomplete = () => { db.close(); resolve(); };
+    tx.onerror = () => { db.close(); reject(tx.error); };
+  });
+}
+
+async function dbGet(storeName, key) {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(storeName, "readonly");
+    const req = tx.objectStore(storeName).get(key);
+    req.onsuccess = () => { db.close(); resolve(req.result); };
+    req.onerror = () => { db.close(); reject(req.error); };
+  });
+}
+
+async function dbGetAll(storeName) {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(storeName, "readonly");
+    const req = tx.objectStore(storeName).getAll();
+    req.onsuccess = () => { db.close(); resolve(req.result); };
+    req.onerror = () => { db.close(); reject(req.error); };
+  });
+}
+
+async function dbDelete(storeName, key) {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(storeName, "readwrite");
+    tx.objectStore(storeName).delete(key);
+    tx.oncomplete = () => { db.close(); resolve(); };
+    tx.onerror = () => { db.close(); reject(tx.error); };
+  });
+}
+
+async function dbClear(storeName) {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(storeName, "readwrite");
+    tx.objectStore(storeName).clear();
+    tx.oncomplete = () => { db.close(); resolve(); };
+    tx.onerror = () => { db.close(); reject(tx.error); };
+  });
+}
+
+// Save active session state (auto-save as user works)
+async function saveActiveSession(state) {
+  await dbPut("activeSession", { key: "current", ...state, savedAt: new Date().toISOString() });
+}
+
+async function loadActiveSession() {
+  return await dbGet("activeSession", "current");
+}
+
+async function clearActiveSession() {
+  await dbDelete("activeSession", "current");
+}
+
+// Save completed session
+async function saveCompletedSession(session) {
+  await dbPut("sessions", session);
+}
+
+async function loadAllSessions() {
+  return await dbGetAll("sessions");
+}
+
+async function clearAllSessions() {
+  await dbClear("sessions");
+}
+
+// ═══════════════════════════════════════════════════
+// REACT APP
+// ═══════════════════════════════════════════════════
+const { useState, useEffect, useCallback, useRef } = React;
+const h = React.createElement;
+
+function catShort(c) {
+  return c.replace("Fruiting veg - ","").replace("Leafy greens ","Greens ").replace("Specialty / protection","Specialty");
+}
+
+// ── Item Card ──
+function ItemCard({ item, response, setVote, onDetail }) {
+  const vote = response ? response.vote : null;
+  const meta = CAT_META[item.category] || {icon:"",color:"#ccc"};
+  return h("div", { className:"itemcard", style:{borderLeftColor:meta.color} },
+    h("div", { style:{flex:1} },
+      h("div", { style:{display:"flex",alignItems:"center",gap:6,flexWrap:"wrap"} },
+        h("span", { className:"title" }, item.marketType || item.name),
+        item.priorityTier==="Tier 1" && h("span",{className:"tier-badge"},"\u2605 Top Pick")
+      ),
+      item.synonyms && h("div",{className:"aka"},"Also known as: "+item.synonyms),
+      h("div",{className:"flavor"},item.flavorNotes),
+      h("div",{className:"tags"},
+        h("span",{className:"tag tag-use"},item.primaryUse),
+        item.secondaryUse && h("span",{className:"tag tag-use"},item.secondaryUse),
+        ...item.segments.map(s=>h("span",{key:s,className:"tag tag-seg",style:{background:SEG_COLORS[s]+"22",color:SEG_COLORS[s]}},s))
+      )
+    ),
+    h("div",{className:"votes"},
+      h("div",{className:"vote-row"},
+        h("button",{className:"votebtn"+(vote==="up"?" up-active":""),onClick:()=>setVote(item.id,vote==="up"?null:"up")},"\ud83d\udc4d"),
+        h("button",{className:"votebtn"+(vote==="down"?" down-active":""),onClick:()=>setVote(item.id,vote==="down"?null:"down")},"\ud83d\udc4e")
+      ),
+      vote==="up" && h("button",{className:"more-link",onClick:onDetail},"More detail \u2192")
+    )
+  );
+}
+
+// ── Detail Modal ──
+function DetailModal({ item, response, setDetail, onClose }) {
+  const resp = response || {};
+  const freqs = ["Every week","Every 2 weeks","Monthly","Occasionally","Special occasions"];
+  const wtps = ["Budget price","Fair market price","Premium / worth more","Not sure"];
+  
+  return h("div",{className:"overlay",onClick:onClose},
+    h("div",{className:"modal",onClick:e=>e.stopPropagation()},
+      h("button",{className:"close",onClick:onClose},"\u2715"),
+      h("h3",null,item.marketType||item.name),
+      item.varietals && h("div",{style:{fontSize:13,color:"#888",marginBottom:8}},"Varieties: "+item.varietals),
+      h("div",{className:"info-box"},
+        h("div",null,h("strong",null,"Flavor: "),item.flavorNotes),
+        h("div",null,h("strong",null,"Best for: "),item.primaryUse+(item.secondaryUse?", "+item.secondaryUse:"")),
+        item.dtcNotes && h("div",{style:{fontSize:13,color:"#777",marginTop:4}},item.dtcNotes)
+      ),
+      h("div",{className:"field"},
+        h("label",null,"How often would you buy this?"),
+        h("div",{style:{display:"flex",gap:6,flexWrap:"wrap",marginTop:6}},
+          ...freqs.map(f=>h("button",{key:f,className:"chip"+(resp.frequency===f?" active":""),style:resp.frequency===f?{background:"#2e7d32",borderColor:"#2e7d32",color:"#fff"}:{},onClick:()=>setDetail(item.id,"frequency",f)},f))
+        )
+      ),
+      h("div",{className:"field"},
+        h("label",null,"What would you be willing to pay?"),
+        h("div",{style:{display:"flex",gap:6,flexWrap:"wrap",marginTop:6}},
+          ...wtps.map(w=>h("button",{key:w,className:"chip"+(resp.wtp===w?" active":""),style:resp.wtp===w?{background:"#2e7d32",borderColor:"#2e7d32",color:"#fff"}:{},onClick:()=>setDetail(item.id,"wtp",w)},w))
+        )
+      ),
+      h("div",{className:"field"},
+        h("label",null,"Anything else? (preferred variety, how you use it, etc.)"),
+        h("textarea",{placeholder:"e.g. I prefer the green skin variety, I use it in stews...",value:resp.notes||"",onChange:e=>setDetail(item.id,"notes",e.target.value)})
+      ),
+      h("button",{className:"btn-primary",style:{width:"100%",marginTop:8},onClick:onClose},"Done \u2713")
+    )
+  );
+}
+
+// ── Admin Panel ──
+function AdminPanel({ sessions, onBack, onClearAll }) {
+  const totalResponses = sessions.reduce((a,s)=>a+Object.keys(s.responses||{}).length,0);
+  const totalUp = sessions.reduce((a,s)=>a+Object.values(s.responses||{}).filter(r=>r.vote==="up").length,0);
+  const uniqueZips = [...new Set(sessions.map(s=>s.respondent?.zip).filter(Boolean))];
+  const segCounts = {};
+  sessions.forEach(s=>(s.respondent?.segments||[]).forEach(seg=>{segCounts[seg]=(segCounts[seg]||0)+1;}));
+
+  // Top items by thumbs-up count
+  const itemVotes = {};
+  sessions.forEach(s=>{
+    Object.entries(s.responses||{}).forEach(([id,r])=>{
+      if(r.vote==="up"){itemVotes[id]=(itemVotes[id]||0)+1;}
+    });
+  });
+  const topItems = Object.entries(itemVotes).sort((a,b)=>b[1]-a[1]).slice(0,15);
+
+  function exportCSV() {
+    const rows = [["Session","Timestamp","Name","Zip","Cultural Background","Item ID","Item Name","Market Type","Category","Vote","Frequency","WTP","Notes"]];
+    sessions.forEach((s,si)=>{
+      Object.entries(s.responses||{}).forEach(([id,r])=>{
+        const item = TAXONOMY.find(t=>t.id===id);
+        rows.push([si+1,s.endTime||"",s.respondent?.name||"",s.respondent?.zip||"",
+          (s.respondent?.segments||[]).join("; "),id,item?item.marketType||item.name:"",
+          item?item.marketType:"",item?item.category:"",r.vote||"",
+          r.frequency||"",r.wtp||"",(r.notes||"").replace(/"/g,"'")]);
+      });
+    });
+    const csv = rows.map(r=>r.map(c=>'"'+c+'"').join(",")).join("\n");
+    downloadFile(csv, "produce-survey-"+new Date().toISOString().slice(0,10)+".csv", "text/csv");
+  }
+
+  function exportJSON() {
+    const data = JSON.stringify(sessions, null, 2);
+    downloadFile(data, "produce-survey-"+new Date().toISOString().slice(0,10)+".json", "application/json");
+  }
+
+  function downloadFile(content, filename, type) {
+    const blob = new Blob([content], {type: type});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = filename; a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  const [confirmClear, setConfirmClear] = useState(false);
+
+  return h("div",{className:"container"},
+    h("div",{className:"topbar"},
+      h("button",{className:"btn-secondary",style:{padding:"6px 12px"},onClick:onBack},"\u2190 Back"),
+      h("div",{style:{flex:1}},h("h2",{style:{margin:0,fontSize:18,color:"#2e7d32"}},"Survey Admin"))
+    ),
+    h("div",{className:"admin-panel"},
+      // Stats
+      h("div",{className:"stat-grid"},
+        h("div",{className:"stat-box"},h("div",{className:"num"},sessions.length),h("div",{className:"lbl"},"Sessions")),
+        h("div",{className:"stat-box"},h("div",{className:"num"},totalResponses),h("div",{className:"lbl"},"Item Responses")),
+        h("div",{className:"stat-box"},h("div",{className:"num"},totalUp),h("div",{className:"lbl"},"Items Wanted")),
+        h("div",{className:"stat-box"},h("div",{className:"num"},uniqueZips.length),h("div",{className:"lbl"},"Unique Zips"))
+      ),
+
+      // Top requested items
+      topItems.length>0 && h("div",{style:{marginBottom:20}},
+        h("h3",{style:{fontSize:16,marginBottom:10,color:"#333"}},"Top Requested Items"),
+        ...topItems.map(([id,count],i)=>{
+          const item = TAXONOMY.find(t=>t.id===id);
+          return h("div",{key:id,style:{display:"flex",alignItems:"center",gap:10,padding:"8px 0",borderBottom:"1px solid #f0f0f0"}},
+            h("span",{style:{fontWeight:700,color:"#2e7d32",width:24,textAlign:"right"}},(i+1)+"."),
+            h("span",{style:{flex:1,fontWeight:500}},item?item.marketType||item.name:id),
+            h("span",{style:{fontSize:13,color:"#888"}},item?item.category:""),
+            h("span",{style:{fontWeight:700,color:"#2e7d32",background:"#e8f5e9",padding:"2px 10px",borderRadius:12,fontSize:13}},count+" \ud83d\udc4d")
+          );
+        })
+      ),
+
+      // Segment breakdown
+      Object.keys(segCounts).length>0 && h("div",{style:{marginBottom:20}},
+        h("h3",{style:{fontSize:16,marginBottom:10,color:"#333"}},"Respondents by Food Tradition"),
+        h("div",{style:{display:"flex",gap:6,flexWrap:"wrap"}},
+          ...Object.entries(segCounts).sort((a,b)=>b[1]-a[1]).map(([seg,ct])=>
+            h("span",{key:seg,style:{padding:"6px 14px",borderRadius:20,background:(SEG_COLORS[seg]||"#78909c")+"22",color:SEG_COLORS[seg]||"#555",fontWeight:600,fontSize:13}},seg+": "+ct)
+          )
+        )
+      ),
+
+      // Export buttons
+      h("div",{style:{display:"flex",gap:8,marginBottom:20,flexWrap:"wrap"}},
+        h("button",{className:"btn-primary",onClick:exportCSV},"\ud83d\udcc4 Export CSV"),
+        h("button",{className:"btn-secondary",onClick:exportJSON},"\ud83d\udcc1 Export JSON (full)")
+      ),
+
+      // Session list
+      h("h3",{style:{fontSize:16,marginBottom:10,color:"#333"}},"All Sessions"),
+      ...sessions.map((s,i)=>{
+        const rc = Object.keys(s.responses||{}).length;
+        const uc = Object.values(s.responses||{}).filter(r=>r.vote==="up").length;
+        return h("div",{key:s.id||i,className:"session-card"},
+          h("h4",null,"#"+(i+1)+(s.respondent?.name?" \u2014 "+s.respondent.name:"")),
+          h("div",{className:"meta"},
+            "Zip: "+(s.respondent?.zip||"N/A")+" \u00b7 ",
+            (s.respondent?.segments||[]).join(", ")||"No background selected"
+          ),
+          h("div",{className:"meta",style:{marginTop:2}},
+            rc+" items reviewed \u00b7 "+uc+" interested \u00b7 "+new Date(s.endTime||s.startTime).toLocaleString()
+          )
+        );
+      }),
+
+      // Clear data
+      sessions.length>0 && h("div",{style:{marginTop:24,padding:16,background:"#fff3e0",borderRadius:10}},
+        !confirmClear ?
+          h("button",{className:"btn-danger",onClick:()=>setConfirmClear(true)},"\u26a0 Clear All Survey Data") :
+          h("div",null,
+            h("p",{style:{marginBottom:8,fontWeight:600,color:"#c62828"}},"Are you sure? This permanently deletes all "+sessions.length+" sessions."),
+            h("div",{style:{display:"flex",gap:8}},
+              h("button",{className:"btn-danger",onClick:()=>{onClearAll();setConfirmClear(false);}},"Yes, delete everything"),
+              h("button",{className:"btn-secondary",onClick:()=>setConfirmClear(false)},"Cancel")
+            )
+          )
+      )
+    )
+  );
+}
+
+// ── Main App ──
+function App() {
+  const [screen, setScreen] = useState("loading");
+  const [respondent, setRespondent] = useState({zip:"",segments:[],name:""});
+  const [responses, setResponses] = useState({});
+  const [detailItem, setDetailItem] = useState(null);
+  const [selectedCategory, setSelectedCategory] = useState(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [sessions, setSessions] = useState([]);
+  const [online, setOnline] = useState(navigator.onLine);
+  const sessionStart = useRef(new Date().toISOString());
+  const saveTimer = useRef(null);
+  const [adminPin, setAdminPin] = useState("");
+  const [showPinModal, setShowPinModal] = useState(false);
+
+  const ADMIN_PIN = "2024"; // configurable
+
+  // Online/offline tracking
+  useEffect(()=>{
+    const goOnline=()=>setOnline(true);
+    const goOffline=()=>setOnline(false);
+    window.addEventListener("online",goOnline);
+    window.addEventListener("offline",goOffline);
+    return()=>{window.removeEventListener("online",goOnline);window.removeEventListener("offline",goOffline);};
+  },[]);
+
+  // Load persisted data on startup
+  useEffect(()=>{
+    (async()=>{
+      try {
+        const saved = await loadAllSessions();
+        setSessions(saved||[]);
+        const active = await loadActiveSession();
+        if(active && active.respondent) {
+          setRespondent(active.respondent);
+          setResponses(active.responses||{});
+          sessionStart.current = active.startTime || new Date().toISOString();
+          setScreen("categories");
+        } else {
+          setScreen("welcome");
+        }
+      } catch(e) {
+        console.error("DB load error:",e);
+        setScreen("welcome");
+      }
+    })();
+  },[]);
+
+  // Auto-save active session every 2 seconds after changes
+  const scheduleSave = useCallback(()=>{
+    if(saveTimer.current) clearTimeout(saveTimer.current);
+    saveTimer.current = setTimeout(()=>{
+      saveActiveSession({respondent,responses,startTime:sessionStart.current}).catch(console.error);
+    },2000);
+  },[respondent,responses]);
+
+  useEffect(()=>{
+    if(screen==="categories"||screen==="items") scheduleSave();
+  },[responses,respondent,screen,scheduleSave]);
+
+  // Voting
+  const setVote = useCallback((id,vote)=>{
+    setResponses(prev=>({...prev,[id]:{...prev[id],vote,timestamp:new Date().toISOString()}}));
+  },[]);
+
+  const setDetail = useCallback((id,field,value)=>{
+    setResponses(prev=>({...prev,[id]:{...prev[id],[field]:value,timestamp:new Date().toISOString()}}));
+  },[]);
+
+  const votedCount = Object.values(responses).filter(r=>r.vote).length;
+  const upCount = Object.values(responses).filter(r=>r.vote==="up").length;
+
+  // Finish session
+  const finishSession = useCallback(async()=>{
+    const session = {
+      respondent,responses,
+      startTime:sessionStart.current,
+      endTime:new Date().toISOString(),
+      itemCount:votedCount,
+      upCount
+    };
+    try {
+      await saveCompletedSession(session);
+      const all = await loadAllSessions();
+      setSessions(all);
+      await clearActiveSession();
+    } catch(e) {
+      console.error("Save error:",e);
+      setSessions(prev=>[...prev,session]);
+    }
+    setScreen("thanks");
+  },[respondent,responses,votedCount,upCount]);
+
+  // New session
+  const newSession = useCallback(async()=>{
+    setRespondent({zip:"",segments:[],name:""});
+    setResponses({});
+    setSelectedCategory(null);
+    setSearchQuery("");
+    setDetailItem(null);
+    sessionStart.current = new Date().toISOString();
+    try { await clearActiveSession(); } catch(e){}
+    setScreen("welcome");
+  },[]);
+
+  // Clear all data
+  const handleClearAll = useCallback(async()=>{
+    try { await clearAllSessions(); } catch(e){}
+    setSessions([]);
+  },[]);
+
+  // Filter items
+  const filteredItems = TAXONOMY.filter(item=>{
+    if(selectedCategory && item.category!==selectedCategory) return false;
+    if(searchQuery){
+      const q = searchQuery.toLowerCase();
+      return item.name.toLowerCase().includes(q)||
+        item.marketType.toLowerCase().includes(q)||
+        item.synonyms.toLowerCase().includes(q)||
+        item.flavorNotes.toLowerCase().includes(q)||
+        item.varietals.toLowerCase().includes(q);
+    }
+    return true;
+  });
+
+  // Connectivity bar
+  const syncBar = h("div",{className:"syncbar "+(online?"online":"offline")},
+    online?"\u2713 Online \u2014 data saves locally":"Offline \u2014 data saves to device, will sync when connected"
+  );
+
+  // ── LOADING ──
+  if(screen==="loading") return h("div",{className:"container"},
+    h("div",{className:"welcome",style:{paddingTop:100}},
+      h("div",{style:{fontSize:48}},"\ud83c\udf3d\ud83e\udd6c\ud83c\udf36\ufe0f"),
+      h("p",{style:{marginTop:16,color:"#888"}},"Loading survey data...")
+    )
+  );
+
+  // ── ADMIN ──
+  if(screen==="admin") return h(AdminPanel,{sessions,onBack:()=>setScreen("welcome"),onClearAll:handleClearAll});
+
+  // ── WELCOME ──
+  if(screen==="welcome") return h("div",{className:"container"},
+    syncBar,
+    h("div",{className:"welcome"},
+      h("div",{style:{fontSize:48,marginBottom:12}},"\ud83c\udf3d\ud83e\udd6c\ud83c\udf36\ufe0f"),
+      h("h1",null,"Frederick County"),
+      h("h2",null,"Community Produce Preference Survey"),
+      h("p",null,"Help local farmers grow what your community wants! Browse produce categories and tell us which items you'd love to find at your local market."),
+      h("p",{style:{fontSize:13,color:"#aaa",marginTop:4,marginBottom:20}},"Part of the Frederick County CFRI Project"),
+
+      h("div",{className:"field"},
+        h("label",null,"Your name (optional)"),
+        h("input",{type:"text",placeholder:"First name",value:respondent.name,
+          onChange:e=>setRespondent(p=>({...p,name:e.target.value}))})
+      ),
+      h("div",{className:"field"},
+        h("label",null,"Your zip code"),
+        h("input",{type:"text",placeholder:"e.g. 21701",value:respondent.zip,inputMode:"numeric",
+          onChange:e=>setRespondent(p=>({...p,zip:e.target.value.replace(/\D/g,"").slice(0,5)}))})
+      ),
+      h("div",{className:"field"},
+        h("label",null,"Which food traditions are part of your household? (select all that apply)"),
+        h("div",{style:{display:"flex",flexWrap:"wrap",gap:8,marginTop:8}},
+          ...SEGMENTS.map(seg=>{
+            const sel = respondent.segments.includes(seg);
+            return h("button",{key:seg,className:"chip"+(sel?" active":""),
+              style:sel?{background:SEG_COLORS[seg],borderColor:SEG_COLORS[seg],color:"#fff"}:{},
+              onClick:()=>setRespondent(p=>({...p,segments:sel?p.segments.filter(s=>s!==seg):[...p.segments,seg]}))
+            },seg);
+          }),
+          (()=>{
+            const sel = respondent.segments.includes("General/Other");
+            return h("button",{className:"chip"+(sel?" active":""),
+              style:sel?{background:"#78909c",borderColor:"#78909c",color:"#fff"}:{},
+              onClick:()=>setRespondent(p=>({...p,segments:sel?p.segments.filter(s=>s!=="General/Other"):[...p.segments,"General/Other"]}))
+            },"General / Other");
+          })()
+        )
+      ),
+      h("button",{className:"btn-primary",style:{marginTop:20,opacity:respondent.zip.length>=5?1:.45},
+        disabled:respondent.zip.length<5,
+        onClick:()=>{sessionStart.current=new Date().toISOString();setScreen("categories");}
+      },"Start Browsing \u2192"),
+
+      sessions.length>0 && h("button",{className:"btn-secondary",style:{marginTop:12,display:"block",margin:"12px auto 0"},
+        onClick:()=>{
+          setShowPinModal(true); setAdminPin("");
+        }},"\ud83d\udcca Admin Panel ("+sessions.length+" session"+(sessions.length>1?"s":"")+")"
+      ),
+
+      // PIN modal
+      showPinModal && h("div",{className:"overlay",onClick:()=>setShowPinModal(false)},
+        h("div",{className:"modal",style:{maxWidth:340,textAlign:"center"},onClick:e=>e.stopPropagation()},
+          h("h3",{style:{marginBottom:12}},"Admin Access"),
+          h("p",{style:{fontSize:14,color:"#666",marginBottom:12}},"Enter PIN to access survey data"),
+          h("input",{type:"text",inputMode:"numeric",placeholder:"PIN",value:adminPin,
+            style:{textAlign:"center",fontSize:24,letterSpacing:8,maxWidth:180,margin:"0 auto"},
+            onChange:e=>{
+              const v = e.target.value.replace(/\D/g,"").slice(0,4);
+              setAdminPin(v);
+              if(v===ADMIN_PIN){setShowPinModal(false);setScreen("admin");}
+            }}),
+          h("p",{style:{fontSize:12,color:"#aaa",marginTop:8}},"Default PIN: 2024")
+        )
+      )
+    )
+  );
+
+  // ── THANKS ──
+  if(screen==="thanks") return h("div",{className:"container"},
+    syncBar,
+    h("div",{className:"welcome"},
+      h("div",{style:{fontSize:56,marginBottom:16}},"\ud83c\udf89"),
+      h("h1",null,"Thank You!"),
+      h("p",null,"You reviewed ",h("strong",null,votedCount)," items and expressed interest in ",h("strong",null,upCount),". Your input helps local farmers know what to grow for your community."),
+      h("button",{className:"btn-primary",style:{marginTop:20},onClick:newSession},"Next Person \u2192"),
+      h("button",{className:"btn-secondary",style:{marginTop:12,display:"block",margin:"12px auto 0"},
+        onClick:()=>{setShowPinModal(true);setAdminPin("");}},"\ud83d\udcca Admin Panel"
+      ),
+      showPinModal && h("div",{className:"overlay",onClick:()=>setShowPinModal(false)},
+        h("div",{className:"modal",style:{maxWidth:340,textAlign:"center"},onClick:e=>e.stopPropagation()},
+          h("h3",{style:{marginBottom:12}},"Admin Access"),
+          h("input",{type:"text",inputMode:"numeric",placeholder:"PIN",value:adminPin,
+            style:{textAlign:"center",fontSize:24,letterSpacing:8,maxWidth:180,margin:"0 auto"},
+            onChange:e=>{
+              const v = e.target.value.replace(/\D/g,"").slice(0,4);
+              setAdminPin(v);
+              if(v===ADMIN_PIN){setShowPinModal(false);setScreen("admin");}
+            }}),
+          h("p",{style:{fontSize:12,color:"#aaa",marginTop:8}},"Default PIN: 2024")
+        )
+      )
+    )
+  );
+
+  // ── CATEGORIES ──
+  if(screen==="categories") return h("div",{className:"container"},
+    syncBar,
+    h("div",{className:"topbar"},
+      h("div",{style:{flex:1}},
+        h("h2",null,"Browse Produce"),
+        h("p",{className:"subtitle"},(respondent.name?"Hi "+respondent.name+"! ":"")+"Tap a category or search")
+      ),
+      h("div",{style:{textAlign:"right"}},
+        h("div",{style:{fontSize:13,color:"#666"}},votedCount+" reviewed \u00b7 "+upCount+" interested"),
+        h("button",{className:"btn-small",style:{marginTop:4},onClick:finishSession},"Finish Survey \u2713")
+      )
+    ),
+    h("div",{style:{padding:"0 16px 12px"}},
+      h("input",{type:"text",placeholder:"\ud83d\udd0d Search by name, synonym, or flavor...",value:searchQuery,style:{fontSize:16},
+        onChange:e=>{setSearchQuery(e.target.value);if(e.target.value)setSelectedCategory(null);}})
+    ),
+    searchQuery ?
+      h("div",null,
+        h("div",{style:{padding:"0 16px 8px",color:"#888",fontSize:13}},filteredItems.length+" result"+(filteredItems.length!==1?"s":"")),
+        ...filteredItems.map(item=>h(ItemCard,{key:item.id,item,response:responses[item.id],setVote,onDetail:()=>setDetailItem(item)}))
+      ) :
+      h("div",{className:"catgrid"},
+        ...CATEGORIES.map(cat=>{
+          const meta = CAT_META[cat]||{icon:"\ud83c\udf31",color:"#666"};
+          const count = TAXONOMY.filter(t=>t.category===cat).length;
+          const reviewed = TAXONOMY.filter(t=>t.category===cat&&responses[t.id]&&responses[t.id].vote).length;
+          return h("button",{key:cat,className:"catcard",onClick:()=>{setSelectedCategory(cat);setScreen("items");}},
+            h("div",{className:"icon"},meta.icon),
+            h("div",{className:"name"},catShort(cat)),
+            h("div",{className:"count"},count+" items"),
+            reviewed>0 && h("div",{className:"reviewed",style:{color:meta.color}},"\u2713 "+reviewed+" reviewed")
+          );
+        })
+      ),
+    detailItem && h(DetailModal,{item:detailItem,response:responses[detailItem.id],setDetail,onClose:()=>setDetailItem(null)})
+  );
+
+  // ── ITEMS ──
+  if(screen==="items") return h("div",{className:"container"},
+    syncBar,
+    h("div",{className:"topbar"},
+      h("button",{className:"btn-secondary",style:{padding:"6px 12px"},onClick:()=>{setScreen("categories");setSelectedCategory(null);}}," \u2190 Back"),
+      h("div",{style:{flex:1}},
+        h("h2",{style:{fontSize:17,color:"#333"}},(CAT_META[selectedCategory]?CAT_META[selectedCategory].icon+" ":"")+catShort(selectedCategory)),
+        h("p",{style:{margin:0,fontSize:12,color:"#888"}},filteredItems.length+" items \u00b7 Tap \ud83d\udc4d for items you'd buy")
+      ),
+      h("div",{style:{textAlign:"right"}},
+        h("div",{style:{fontSize:12,color:"#666"}},upCount+" interested total"),
+        h("button",{className:"btn-small",style:{marginTop:4},onClick:finishSession},"Finish \u2713")
+      )
+    ),
+    h("div",{style:{paddingBottom:80}},
+      ...filteredItems.map(item=>h(ItemCard,{key:item.id,item,response:responses[item.id],setVote,onDetail:()=>setDetailItem(item)}))
+    ),
+    detailItem && h(DetailModal,{item:detailItem,response:responses[detailItem.id],setDetail,onClose:()=>setDetailItem(null)})
+  );
+
+  return null;
+}
+
+// ── Mount ──
+const root = ReactDOM.createRoot(document.getElementById("app"));
+root.render(React.createElement(App));
+</script>
+
+<!-- Service Worker Registration for Offline Support -->
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    // Inline service worker via blob URL for single-file deployment
+    const swCode = `
+const CACHE_NAME = "produce-survey-v2";
+const URLS_TO_CACHE = [
+  "https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js",
+  "https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"
+];
+
+self.addEventListener("install", event => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then(cache => cache.addAll(URLS_TO_CACHE)).then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener("activate", event => {
+  event.waitUntil(
+    caches.keys().then(names => Promise.all(
+      names.filter(n => n !== CACHE_NAME).map(n => caches.delete(n))
+    )).then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener("fetch", event => {
+  event.respondWith(
+    caches.match(event.request).then(cached => cached || fetch(event.request).then(resp => {
+      if (resp.status === 200) {
+        const clone = resp.clone();
+        caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
+      }
+      return resp;
+    }).catch(() => cached))
+  );
+});
+`;
+    const blob = new Blob([swCode], { type: "application/javascript" });
+    const swUrl = URL.createObjectURL(blob);
+    navigator.serviceWorker.register(swUrl).catch(err => console.log("SW registration skipped:", err));
+  });
+}
+</script>
+
+</body>
+</html>
